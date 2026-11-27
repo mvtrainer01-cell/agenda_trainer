@@ -2,10 +2,11 @@
 // Testa a migração e as regras do banco num Postgres em memória (PGlite),
 // com stubs mínimos do que o Supabase fornece (schema auth, papéis, publicação).
 import { PGlite } from '@electric-sql/pglite'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 
 const root = new URL('../', import.meta.url)
-const migrationPath = new URL('migrations/20261126000000_init_agenda.sql', root)
+const migrationsDir = new URL('migrations/', root)
+const migrationPaths = readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort().map((f) => new URL(f, migrationsDir))
 const seedPath = new URL('seed.sql', root)
 const db = new PGlite()
 
@@ -22,7 +23,7 @@ await db.exec(`
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant all on functions to anon, authenticated;
 `)
-await db.exec(readFileSync(migrationPath, 'utf8'))
+for (const path of migrationPaths) await db.exec(readFileSync(path, 'utf8'))
 await db.exec(readFileSync(seedPath, 'utf8'))
 await db.exec(readFileSync(seedPath, 'utf8')) // idempotente
 
@@ -71,8 +72,8 @@ check('RLS: aparelho lê só o próprio perfil', visible.length === 1 && visible
 await db.exec('reset role')
 await db.exec(`select set_config('request.jwt.claim.sub', '', false)`)
 await db.exec('set role anon')
-check('RLS: visitante não lê perfis', (await db.query('select * from public.profiles')).rows.length === 0)
-check('RLS: visitante não lê reservas', (await db.query('select * from public.bookings')).rows.length === 0)
+await expectError('visitante não lê perfis', 'select * from public.profiles', 'permission denied for table profiles')
+await expectError('visitante não lê reservas', 'select * from public.bookings', 'permission denied for table bookings')
 await db.exec('reset role')
 
 await as(A)
@@ -141,6 +142,34 @@ await expectError('reservar exige identificação', `select public.book_class('$
 // Sem sessão nenhuma
 await db.exec(`select set_config('request.jwt.claim.sub', '', false)`)
 await expectError('sem sessão', `select public.book_class('${future[3].session_id}')`, 'NOT_AUTHENTICATED')
+
+// --- Visão do admin ----------------------------------------------------------
+const adminRows = (await db.query('select * from public.admin_bookings')).rows
+check('admin_bookings mostra reservas com nome e celular', adminRows.length > 0 && adminRows.every((r) => r.student_name && r.student_phone))
+await db.exec('set role anon')
+await expectError('anon não lê admin_bookings', 'select * from public.admin_bookings', 'permission denied for view admin_bookings')
+await expectError('anon não roda a limpeza', 'select * from public.purge_old_records()', 'permission denied for function purge_old_records')
+await db.exec('reset role')
+await as(A)
+await db.exec('set role authenticated')
+await expectError('aluno não lê admin_bookings', 'select * from public.admin_bookings', 'permission denied for view admin_bookings')
+await expectError('aluno não roda a limpeza', 'select * from public.purge_old_records()', 'permission denied for function purge_old_records')
+await db.exec('reset role')
+
+// --- Retenção de 2 meses -----------------------------------------------------
+const oldSession = (await db.query(`
+  insert into public.class_sessions (modality_id, starts_at, duration_min, capacity, coach, room)
+  values ('func', now() - interval '70 days', 50, 15, 'Prof. Ana', 'Sala Funcional') returning id`)).rows[0].id
+const recentSession = (await db.query(`
+  insert into public.class_sessions (modality_id, starts_at, duration_min, capacity, coach, room)
+  values ('func', now() - interval '40 days', 50, 15, 'Prof. Ana', 'Sala Funcional') returning id`)).rows[0].id
+await db.exec(`insert into public.bookings (session_id, student_id) values ('${oldSession}', '${A}'), ('${recentSession}', '${A}')`)
+const purge = (await db.query('select * from public.purge_old_records()')).rows[0]
+check('limpeza apaga aula com mais de 2 meses', (await db.query(`select 1 from public.class_sessions where id = '${oldSession}'`)).rows.length === 0, JSON.stringify(purge))
+check('limpeza apaga as reservas dela', (await db.query(`select 1 from public.bookings where session_id = '${oldSession}'`)).rows.length === 0 && purge.bookings_deleted === 1)
+check('limpeza mantém aula com menos de 2 meses', (await db.query(`select 1 from public.class_sessions where id = '${recentSession}'`)).rows.length === 1)
+check('limpeza não toca na agenda atual', (await db.query(`select count(*)::int n from public.class_sessions where starts_at > now() - interval '7 days'`)).rows[0].n >= 80)
+await expectError('retenção inválida', 'select * from public.purge_old_records(0)', 'INVALID_RETENTION')
 
 console.log(failures ? `\n${failures} FALHA(S)` : '\nTODOS OS TESTES DO BANCO PASSARAM')
 process.exit(failures ? 1 : 0)

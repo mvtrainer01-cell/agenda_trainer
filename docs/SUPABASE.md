@@ -48,6 +48,15 @@ update public.profiles
 
 **Sessões anônimas que nunca reservaram** (pessoa que informou o nome mas desistiu, ou trocou de aparelho) ficam em `auth.users`. Não atrapalham, mas dá para limpar de tempos em tempos as que não têm reserva.
 
+## 3.1. Reservas salvas e limpeza automática
+
+- **Consultar as reservas (admin):** no painel do Supabase, abra **Table Editor → `admin_bookings`** ou rode no SQL Editor:
+  ```sql
+  select * from public.admin_bookings order by class_date desc, start_time;
+  ```
+  Mostra nome e celular do aluno, data, horário, modalidade, professor, local, quando reservou e se cancelou. Só o painel (service_role/postgres) lê esta visão; o app do aluno não tem acesso.
+- **Retenção de 2 meses:** a migração `20261127000000_retention_admin_view.sql` agenda no `pg_cron` a função `purge_old_records(2)`, todo dia às 00:30 (Brasília). Ela apaga as aulas com mais de 2 meses e as reservas delas. Para rodar na hora: `select * from public.purge_old_records(2);`. Para mudar o prazo, troque o número no job (**Integrations → Cron**).
+
 ## 4. Ligar o app
 
 Em **Project Settings → API**, copie a URL e a chave **pública** (publishable ou anon).
@@ -95,6 +104,8 @@ Depois, use `createClient<Database>(...)` em `client.ts` e troque os tipos de `r
 | `cancel_booking(p_booking_id)` | app | Cancela respeitando o prazo de 2h |
 | `ensure_class_sessions(from, to)` | interna | Gera aulas a partir da grade (idempotente) |
 | `booking_window_start/end()` | interna/app | Janela de agendamento no fuso de São Paulo |
+| `purge_old_records(p_months)` | pg_cron (diário) | Apaga aulas e reservas com mais de N meses (padrão 2) |
+| `admin_bookings` (visão) | painel do Supabase | Reservas com aluno e aula, para o admin |
 
 Códigos de erro possíveis: `NOT_AUTHENTICATED`, `IDENTITY_REQUIRED`, `INVALID_NAME`, `INVALID_PHONE`, `CLASS_NOT_FOUND`, `OUT_OF_WINDOW`, `CLASS_STARTED`, `ALREADY_BOOKED`, `CLASS_FULL`, `BOOKING_NOT_FOUND`, `CANCEL_DEADLINE_PASSED`.
 

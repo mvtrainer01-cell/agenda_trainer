@@ -2,6 +2,18 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.4.0] - 2026-11-27
+
+Banco publicado no Supabase (projeto `agenda_trainer`) com a migração inicial e o seed.
+
+### Adicionado
+- **Retenção de 2 meses:** função `purge_old_records(p_months default 2)` apaga as aulas com mais de 2 meses, e as reservas delas caem junto. Roda todo dia às 00:30 (Brasília) pelo `pg_cron`.
+- **Visão `admin_bookings`:** reserva + nome e celular do aluno + aula (data, horário, modalidade, professor, local), para o admin consultar o que foi salvo pelo painel do Supabase. Alunos não têm acesso.
+- Testes do banco para a retenção e para as permissões da visão do admin. O teste agora aplica todas as migrações da pasta, em ordem.
+
+### Alterado
+- Visitante sem sessão (`anon`) não tem mais nenhum privilégio em `profiles` e `bookings` (antes o RLS só devolvia zero linhas). Corrige o teste "anon não lê perfis", que falhava.
+
 ## [0.3.0] - 2026-11-26
 
 Decisão do produto: **o aluno não tem login**. Só o administrador terá login (área do admin, próxima etapa).
