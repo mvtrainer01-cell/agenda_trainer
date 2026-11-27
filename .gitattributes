@@ -1,0 +1,4 @@
+# Quebra de linha padronizada (LF) no repositório, em qualquer sistema.
+* text=auto eol=lf
+*.png binary
+*.ico binary

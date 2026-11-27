@@ -1,0 +1,23 @@
+.toast {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: calc(96px + var(--safe-bottom));
+  background: var(--ink);
+  color: #fff;
+  padding: 13px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  transform: translateY(20px);
+  opacity: 0;
+  transition: .25s;
+  z-index: 20;
+  pointer-events: none;
+}
+.toast.show { transform: none; opacity: 1; }
+
+@media (min-width: 900px) {
+  .toast { left: 50%; right: auto; bottom: 28px; width: min(420px, calc(100% - 32px)); transform: translate(-50%, 20px); }
+  .toast.show { transform: translate(-50%, 0); }
+}

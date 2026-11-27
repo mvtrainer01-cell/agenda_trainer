@@ -1,0 +1,104 @@
+# Supabase: configuração e deploy
+
+O app já está pronto para o Supabase. Falta criar o projeto e apontar as variáveis de ambiente.
+
+## 1. Criar o projeto
+
+1. Em [supabase.com](https://supabase.com), crie um projeto. Região sugerida: **South America (São Paulo)**.
+2. Guarde a senha do banco num lugar seguro.
+
+## 2. Criar a estrutura do banco
+
+**Opção A: painel (mais simples)**
+1. Abra **SQL Editor**.
+2. Cole e rode o conteúdo de [`supabase/migrations/20261126000000_init_agenda.sql`](../supabase/migrations/20261126000000_init_agenda.sql).
+3. Cole e rode [`supabase/seed.sql`](../supabase/seed.sql). Ajuste antes para a grade real da academia (RN-04).
+
+**Opção B: Supabase CLI (recomendada quando o projeto crescer)**
+```bash
+npx supabase login
+npx supabase init            # cria supabase/config.toml (mantém as pastas existentes)
+npx supabase link --project-ref <id-do-projeto>
+npx supabase db push         # aplica supabase/migrations
+```
+Rode o `seed.sql` pelo SQL Editor ou com `psql`.
+
+> Antes de aplicar mudanças no banco, rode `npm run test:db`. Ele executa a migração num Postgres em memória e testa as regras.
+
+## 3. Identificação do aluno (sem login)
+
+O aluno **não faz login**. Como funciona:
+
+1. A agenda abre direto, lida com a chave pública (papel `anon`).
+2. Na primeira reserva, o aluno informa **nome e celular**. O app cria uma **sessão anônima** do Supabase Auth, que fica salva no aparelho, e grava os dados com `save_my_identity`.
+3. Daí em diante o aparelho já é reconhecido (`auth.uid()`), e o aluno só toca em "Reservar" e "Confirmar".
+
+Para isso funcionar:
+
+1. **Authentication → Sign In / Providers → "Allow anonymous sign-ins"**: ative.
+2. **Recomendado em produção: captcha.** Qualquer pessoa com o link pode criar uma sessão anônima. Ative **Authentication → Attack Protection → CAPTCHA** (Cloudflare Turnstile é gratuito e invisível). O app ainda precisa enviar o token do captcha em `signInAnonymously({ options: { captchaToken } })`: é uma tarefa pendente, a fazer antes de divulgar o link.
+3. Confira em **Authentication → Rate Limits** o limite de sessões anônimas por IP. O padrão é baixo para uma academia onde todos usam o mesmo Wi-Fi. Suba para algo como 100 por hora.
+
+Para definir o plano de um aluno (opcional, informativo):
+```sql
+update public.profiles
+   set plan_name = 'Plano Completo', plan_valid_until = '2026-12-31'
+ where phone = '11987654321';
+```
+
+**Sessões anônimas que nunca reservaram** (pessoa que informou o nome mas desistiu, ou trocou de aparelho) ficam em `auth.users`. Não atrapalham, mas dá para limpar de tempos em tempos as que não têm reserva.
+
+## 4. Ligar o app
+
+Em **Project Settings → API**, copie a URL e a chave **pública** (publishable ou anon).
+
+`.env.local`:
+```env
+VITE_DATA_SOURCE=supabase
+VITE_SUPABASE_URL=https://<id>.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=<chave-publica>
+```
+
+> ⚠️ **Nunca** use a chave `service_role`/secret no front-end. Ela ignora todas as regras de segurança (RLS).
+
+Rode `npm run dev`. A agenda deve abrir direto, e a primeira reserva pede nome e celular.
+
+## 5. Realtime
+
+A migração já adiciona `class_sessions` à publicação `supabase_realtime`. Confira em **Database → Publications** se a tabela aparece marcada.
+
+## 6. Publicar na Vercel
+
+1. Suba o repositório no GitHub.
+2. Na Vercel: **Add New → Project**, importe o repositório. O framework **Vite** é detectado sozinho (build `npm run build`, saída `dist`).
+3. Em **Settings → Environment Variables**, cadastre as três variáveis do passo 4.
+4. Faça o deploy. Cada push na branch principal publica de novo.
+
+O app é uma única página, sem rotas, então não precisa de `vercel.json`.
+
+## 7. Tipos gerados (opcional, recomendado)
+
+Hoje os formatos das respostas estão escritos à mão em `src/data/supabase/rows.ts`. Com o projeto criado, dá para gerar os tipos a partir do banco:
+```bash
+npx supabase gen types typescript --project-id <id> > src/data/supabase/database.types.ts
+```
+Depois, use `createClient<Database>(...)` em `client.ts` e troque os tipos de `rows.ts` pelos gerados.
+
+## Referência rápida das funções do banco
+
+| Função | Quem chama | O que faz |
+| --- | --- | --- |
+| `list_classes()` | app (também sem sessão) | Gera (se faltar) e lista as aulas da janela, com `booked_count` e `my_booking_id` |
+| `save_my_identity(p_full_name, p_phone)` | app | Grava ou corrige nome e celular do aparelho. Valida e normaliza |
+| `list_my_bookings()` | app | Reservas ativas do aluno deste aparelho |
+| `book_class(p_session_id)` | app | Reserva com todas as validações e trava a aula. Exige nome e celular |
+| `cancel_booking(p_booking_id)` | app | Cancela respeitando o prazo de 2h |
+| `ensure_class_sessions(from, to)` | interna | Gera aulas a partir da grade (idempotente) |
+| `booking_window_start/end()` | interna/app | Janela de agendamento no fuso de São Paulo |
+
+Códigos de erro possíveis: `NOT_AUTHENTICATED`, `IDENTITY_REQUIRED`, `INVALID_NAME`, `INVALID_PHONE`, `CLASS_NOT_FOUND`, `OUT_OF_WINDOW`, `CLASS_STARTED`, `ALREADY_BOOKED`, `CLASS_FULL`, `BOOKING_NOT_FOUND`, `CANCEL_DEADLINE_PASSED`.
+
+## Observações
+
+- **Mudar capacidade, professor ou local de uma modalidade** afeta só as aulas **ainda não geradas**. Para mudar uma aula já gerada, edite a linha em `class_sessions`.
+- **Escala:** para cerca de 200 alunos, o plano gratuito atende com folga. As consultas usam índices (`starts_at`, `student_id`), e cada leitura de aulas devolve no máximo cerca de 86 linhas.

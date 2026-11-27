@@ -1,0 +1,39 @@
+.week { background: var(--ink); padding: 0 12px 16px; border-radius: 0 0 24px 24px; }
+.week-nav { display: flex; justify-content: space-between; align-items: center; color: #fff; padding: 0 8px 10px; }
+.week-nav span { font-size: 13px; font-weight: 600; opacity: .85; }
+.week-nav button { background: #ffffff17; border: 0; color: #fff; width: 32px; height: 32px; border-radius: 10px; font-size: 16px; cursor: pointer; }
+.week-nav button:disabled { opacity: .25; cursor: default; }
+
+.days { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.day {
+  background: #ffffff10;
+  border: 0;
+  color: #fff;
+  border-radius: 14px;
+  padding: 9px 0 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  position: relative;
+  font-family: inherit;
+}
+.day small { font-size: 11px; opacity: .7; text-transform: uppercase; }
+.day b { font-size: 18px; }
+.day.sel { background: var(--brand); }
+.day.past { opacity: .35; }
+.day .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--brand-2); position: absolute; bottom: 4px; }
+.day.today small::after { content: "•"; margin-left: 2px; color: #4ade80; }
+
+/* Site: a faixa preta vira um card arredondado. */
+@media (min-width: 900px) {
+  .week { border-radius: 24px; padding: 16px 16px 18px; }
+  .week-nav { padding: 0 4px 14px; }
+  .week-nav span { font-size: 14px; }
+  .week-nav button:not(:disabled):hover { background: #ffffff2a; }
+  .days { gap: 10px; }
+  .day { padding: 12px 0 11px; }
+  .day:not(.sel):hover { background: #ffffff1c; }
+  .day b { font-size: 20px; }
+}

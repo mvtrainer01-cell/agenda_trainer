@@ -1,0 +1,50 @@
+/* Etiqueta no cabeçalho preto do celular. */
+.install-tag {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--brand);
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.install-tag:active { background: var(--brand-dark); }
+
+/* Passo a passo (dentro do BottomSheet). */
+.install-steps h3 { font-size: 20px; margin-bottom: 4px; }
+.install-steps .sub { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+.install-steps ol { list-style: none; background: #f4f6f4; border-radius: 14px; padding: 4px 14px; margin-bottom: 16px; }
+.install-steps li { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; font-size: 14px; line-height: 1.45; border-bottom: 1px solid var(--line); }
+.install-steps li:last-child { border: 0; }
+.install-steps .num {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.install-steps .inline-ic { vertical-align: -3px; color: #007aff; }
+.install-steps .warn {
+  font-size: 12px;
+  color: var(--brand-dark);
+  background: var(--tint);
+  border: 1px solid var(--tint-line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  line-height: 1.45;
+}
+.install-steps .actions { display: flex; }
+.install-steps .actions .btn { flex: 1; padding: 14px; }

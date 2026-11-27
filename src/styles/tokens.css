@@ -1,0 +1,32 @@
+/* Tokens de design — valores idênticos ao mock "Agenda academia" (verde e preto). */
+:root {
+  --bg: #000;
+  --phone: #f4f5f4;
+  --card: #fff;
+  --ink: #0a0a0a;
+  --muted: #6b6f6b;
+  --line: #e4e7e4;
+
+  --brand: #16a34a;
+  --brand-2: #22c55e;
+  --brand-dark: #14532d;
+  --tint: #f0fdf4;
+  --tint-2: #dcfce7;
+  --tint-line: #bbf7d0;
+  --brand-ink: #fff;
+
+  /* Cores por modalidade (o app usa a cor vinda dos dados; estas são a referência). */
+  --func: #22c55e;
+  --musc: #0a0a0a;
+  --hib: #15803d;
+  --hiit: #65a30d;
+
+  --font: Inter, system-ui, sans-serif;
+
+  /* Largura máxima do conteúdo no layout de site. */
+  --page-max: 1080px;
+
+  /* Áreas seguras do celular (notch / barra de gestos) quando instalado como PWA. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}

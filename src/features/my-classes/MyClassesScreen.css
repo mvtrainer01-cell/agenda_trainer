@@ -1,0 +1,19 @@
+.mine { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: flex; gap: 12px; align-items: center; }
+.mine.is-past { opacity: .7; }
+.mine .date {
+  width: 52px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--c);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.mine .date small { font-size: 10px; text-transform: uppercase; opacity: .9; }
+.mine .date b { font-size: 20px; line-height: 1; }
+.mine .info { flex: 1; }
+.mine .name { font-weight: 700; }
+.mine .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }

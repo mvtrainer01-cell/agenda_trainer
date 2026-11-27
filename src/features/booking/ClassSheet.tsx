@@ -1,0 +1,202 @@
+import { useState, type FormEvent } from 'react'
+import { computeEndTime, formatLongDate, parseIsoDate } from '../../domain/dates'
+import { formatPhone, isSameIdentity, validateIdentity, type IdentityField, type StudentIdentity } from '../../domain/identity'
+import { errorMessage, MESSAGES } from '../../domain/messages'
+import { canCancel, seatsLeft } from '../../domain/rules'
+import type { ClassSession, Modality, Student } from '../../domain/types'
+import { useBookClass, useCancelBooking, useClasses, useSaveIdentity, useStudent } from '../../queries/agendaQueries'
+import { useModalityLookup } from '../../queries/useModalityLookup'
+import { BottomSheet } from '../../shared/ui/BottomSheet'
+import { useToast } from '../../shared/ui/toastContext'
+import { IdentityFields, IdentitySummary } from './IdentityFields'
+import './ClassSheet.css'
+
+interface ClassSheetProps {
+  sessionId: string | null
+  open: boolean
+  now: Date
+  onClose: () => void
+}
+
+/**
+ * Painel da aula:
+ * - sem reserva: confirmação obrigatória (RN-10). Na primeira reserva do
+ *   aparelho, pede nome e celular (o aluno não tem login);
+ * - com reserva: cancelamento até 2h antes (RN-14) ou aviso de prazo encerrado.
+ */
+export function ClassSheet({ sessionId, open, now, onClose }: ClassSheetProps) {
+  const { data: classes } = useClasses()
+  const live = sessionId ? (classes?.find((c) => c.id === sessionId) ?? null) : null
+
+  // Mantém o último conteúdo durante a animação de fechamento,
+  // para o título não trocar ("Confirmar" → "Sua reserva") enquanto desce.
+  const [shown, setShown] = useState<ClassSession | null>(live)
+  if (open && live && live !== shown) setShown(live)
+
+  return (
+    <BottomSheet open={open} onClose={onClose} label={shown?.myBookingId ? 'Sua reserva' : 'Confirmar reserva'}>
+      {/* key: o formulário recomeça limpo a cada aula aberta */}
+      {shown && <SheetContent key={shown.id} session={shown} now={now} onClose={onClose} />}
+    </BottomSheet>
+  )
+}
+
+function SheetContent({ session, now, onClose }: { session: ClassSession; now: Date; onClose: () => void }) {
+  const modality = useModalityLookup()(session.modalityId)
+  const date = parseIsoDate(session.date)
+  const isMine = session.myBookingId !== null
+
+  return (
+    <div className="class-sheet">
+      <h3>{isMine ? 'Sua reserva' : 'Confirmar reserva'}</h3>
+      <div className="sub" style={{ color: modality.color }}>
+        {modality.name}
+      </div>
+
+      <div className="rows">
+        <Row label="Data" value={formatLongDate(date)} />
+        <Row label="Horário" value={`${session.time} – ${computeEndTime(session.time, session.durationMin)}`} />
+        <Row label="Professor(a)" value={session.coach} />
+        <Row label="Local" value={session.room} />
+        <Row label="Vagas" value={`${seatsLeft(session)} de ${session.capacity}`} />
+      </div>
+
+      {isMine ? (
+        <CancelSection session={session} now={now} onClose={onClose} />
+      ) : (
+        <BookForm session={session} modality={modality} date={date} onClose={onClose} />
+      )}
+    </div>
+  )
+}
+
+const EMPTY_IDENTITY: StudentIdentity = { fullName: '', phone: '' }
+
+const toFormValue = (student: Student): StudentIdentity => ({ fullName: student.fullName, phone: formatPhone(student.phone) })
+
+/** Confirmação da reserva (RN-10), com nome e celular quando o aparelho ainda não conhece o aluno. */
+function BookForm({ session, modality, date, onClose }: { session: ClassSession; modality: Modality; date: Date; onClose: () => void }) {
+  const toast = useToast()
+  const studentQuery = useStudent()
+  const saveIdentity = useSaveIdentity()
+  const book = useBookClass()
+
+  const student = studentQuery.data
+  const [editing, setEditing] = useState(false)
+  const [form, setForm] = useState<StudentIdentity>(EMPTY_IDENTITY)
+  const [errors, setErrors] = useState<Partial<Record<IdentityField, string>>>({})
+
+  const askIdentity = student === null || editing
+  const busy = saveIdentity.isPending || book.isPending
+
+  function startEditing(current: Student) {
+    setForm(toFormValue(current))
+    setEditing(true)
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy || studentQuery.isPending) return
+
+    if (askIdentity) {
+      const result = validateIdentity(form)
+      if (!result.ok) {
+        setErrors(result.errors)
+        return
+      }
+      setErrors({})
+      if (!student || !isSameIdentity(student, result.value)) {
+        try {
+          await saveIdentity.mutateAsync(result.value)
+        } catch (error) {
+          toast(errorMessage(error))
+          return
+        }
+      }
+      setEditing(false)
+    }
+
+    book.mutate(session.id, {
+      onSuccess: () => {
+        onClose()
+        toast(MESSAGES.bookingConfirmed(modality.name, session.time))
+      },
+      onError: (error) => toast(errorMessage(error)),
+    })
+  }
+
+  return (
+    <form onSubmit={(e) => void handleSubmit(e)} noValidate>
+      {askIdentity ? (
+        <IdentityFields value={form} errors={errors} onChange={setForm} />
+      ) : (
+        student && <IdentitySummary fullName={student.fullName} onEdit={() => startEditing(student)} />
+      )}
+
+      <div className="warn">
+        🔁 Esta reserva vale <b>apenas para {formatLongDate(date).toLowerCase()}</b>. Não se repete nas próximas semanas.
+      </div>
+      <div className="actions">
+        <button type="button" className="btn ghost" onClick={onClose}>
+          Voltar
+        </button>
+        <button type="submit" className="btn primary" disabled={busy || studentQuery.isPending} aria-busy={busy}>
+          Confirmar
+        </button>
+      </div>
+    </form>
+  )
+}
+
+/** Reserva existente: cancelar até 2h antes (RN-14) ou aviso de prazo encerrado. */
+function CancelSection({ session, now, onClose }: { session: ClassSession; now: Date; onClose: () => void }) {
+  const toast = useToast()
+  const cancel = useCancelBooking()
+
+  function handleCancel() {
+    if (!session.myBookingId) return
+    cancel.mutate(session.myBookingId, {
+      onSuccess: () => {
+        onClose()
+        toast(MESSAGES.bookingCancelled) // RN-17
+      },
+      onError: (error) => toast(errorMessage(error)),
+    })
+  }
+
+  if (!canCancel(session.startsAt, now)) {
+    return (
+      <>
+        <div className="warn">{MESSAGES.cancelDeadlinePassed}</div>
+        <div className="actions">
+          <button type="button" className="btn ghost" onClick={onClose}>
+            Fechar
+          </button>
+        </div>
+      </>
+    )
+  }
+
+  return (
+    <>
+      <div className="warn">Você pode cancelar até 2h antes do início para liberar a vaga.</div>
+      <div className="actions">
+        <button type="button" className="btn ghost" onClick={onClose}>
+          Voltar
+        </button>
+        <button type="button" className="btn danger" onClick={handleCancel} disabled={cancel.isPending} aria-busy={cancel.isPending}>
+          Cancelar reserva
+        </button>
+      </div>
+    </>
+  )
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="row">
+      <span>{label}</span>
+      <b>{value}</b>
+    </div>
+  )
+}

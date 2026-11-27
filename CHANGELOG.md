@@ -1,0 +1,83 @@
+# Changelog
+
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
+
+## [0.3.0] - 2026-11-26
+
+Decisão do produto: **o aluno não tem login**. Só o administrador terá login (área do admin, próxima etapa).
+
+### Adicionado
+- **Identificação na primeira reserva:** o painel de confirmação pede nome completo e celular com DDD, com validação e mensagens no próprio campo. Os dados ficam salvos no aparelho. Nas próximas reservas aparece "Reservando como **Nome** · Alterar".
+- Regras de identificação em `domain/identity.ts` (normalização, validação, formatação do celular), com testes.
+- Perfil mostra nome e celular, ou "Você ainda não se identificou". Botão **"Não sou eu"** desconecta o aparelho.
+- **Logo da academia** (MV Trainer · Método Derrete) centralizada no topo: no celular, numa linha acima da saudação (52px, "Baixar app" à direita); no computador, no centro da barra do topo (54px), entre as abas e o aluno. Arquivo `public/logo.png` (branca, fundo transparente, 10 KB), componente `app/BrandLogo.tsx`.
+- Banco: coluna `profiles.phone`, função `save_my_identity` e erro `IDENTITY_REQUIRED` em `book_class`. Novos erros: `INVALID_NAME`, `INVALID_PHONE`.
+- Testes do banco para agenda pública, identificação e RLS de perfis. O stub agora tem os privilégios padrão do Supabase.
+
+### Alterado
+- A agenda abre direto, sem nenhuma tela antes. No Supabase, é lida com a chave pública (`anon`), e a sessão **anônima** do aparelho só é criada na primeira reserva.
+- Migração inicial ajustada (ainda não aplicada em nenhum projeto): políticas de leitura do catálogo e das aulas para `anon`; sem gatilho de perfil automático.
+- Painel inferior rola por dentro quando o conteúdo é alto (formulário com o teclado aberto).
+
+### Removido
+- Tela de login, `AuthService`, `AuthProvider` e botão "Sair".
+- Aluno fixo do mock ("Mariana Souza") e o botão "Limpar reservas do mock" (substituído por "Não sou eu").
+
+## [0.2.0] - 2026-11-26
+
+### Adicionado
+- **Layout de site no computador** (largura ≥ 900px): barra do topo com marca, abas, contador e aluno; conteúdo centralizado (até 1080px); semana em card; aulas e reservas em grade de 2 colunas; painel de reserva como janela centralizada; aviso (toast) centralizado embaixo.
+- **Etiqueta "Baixar app"** no cabeçalho do celular:
+  - Android/Chrome: abre a instalação nativa do PWA (`beforeinstallprompt`).
+  - iPhone, ou navegador sem instalação nativa: painel com o passo a passo (Safari → Compartilhar → Adicionar à Tela de Início). No iPhone fora do Safari, avisa para abrir no Safari.
+  - Some no computador e quando o app já está instalado.
+- Detecção de plataforma testada (`features/install/platform.test.ts`).
+
+### Alterado
+- O celular ocupa a tela toda em qualquer largura até 899px. A moldura de celular e a barra de status simulada do mock foram removidas, porque o computador agora tem o layout de site.
+- `BottomSheet` renderiza via portal no `<body>`, com posição fixa. Funciona igual a partir de qualquer componente.
+- Estilos do painel de reserva isolados em `.class-sheet`. Seletores globais (`header`, `nav`) trocados por classes (`.app-header`, `.bottom-nav`, `.topbar`).
+
+## [0.1.0] - 2026-11-26
+
+Primeira versão do app do aluno, fiel ao mock "Agenda academia" e pronta para o Supabase.
+
+### Fundação
+- Projeto React 19 + TypeScript 7 (estrito) + Vite 8.
+- PWA instalável: manifest, ícones (Android, iOS e maskable), service worker com atualização automática. Só os arquivos do app ficam em cache; dados sempre vêm da rede.
+- Layout mobile first com áreas seguras (notch e barra de gestos). No desktop, mantém a moldura de celular do mock.
+- Camada de dados com contrato único (`AgendaRepository`) e duas implementações: **mock** (localStorage, igual ao protótipo) e **Supabase**. A escolha é feita por `VITE_DATA_SOURCE`.
+- Lib do Supabase carregada sob demanda: o bundle inicial caiu de 145 KB para 88 KB (gzip).
+
+### Agenda
+- Seletor de semana (atual e próxima) com dias de segunda a sábado, hoje pré-selecionado, dias passados esmaecidos e ponto verde nos dias com reserva.
+- Filtros por modalidade, mostrando só as do dia (no sábado, só HIIT).
+- Cards com horário, duração, professor, local, vagas, barra de ocupação e estados "Reservar", "Reservado", "Lotada" e "Encerrada".
+- Destaque com 3 vagas ou menos, contador de aulas com vagas e avisos fixos.
+
+### Reserva e cancelamento
+- Painel de confirmação com data, horário, professor, local, vagas e aviso de não recorrência.
+- Cancelamento até 2h antes. Depois disso, aviso de prazo encerrado.
+- Mensagens do sistema conforme o documento de regras. Erros do servidor traduzidos.
+
+### Minhas aulas
+- "Próximas aulas" com cancelar, "Já realizadas" sem ações, estado vazio com "Ver agenda" e contador na aba.
+
+### Perfil
+- Nome, plano e validade, aulas na semana, total de reservas e resumo das regras.
+- Mock: "Limpar reservas do mock". Supabase: "Sair".
+
+### Login (modo Supabase)
+- Login por e-mail e senha. O cache é limpo ao sair.
+
+### Banco (Supabase)
+- Tabelas `modalities`, `schedule_templates`, `class_sessions`, `profiles` e `bookings`.
+- Funções `list_classes`, `list_my_bookings`, `book_class` e `cancel_booking`, com todas as regras e trava contra overbooking.
+- RLS em todas as tabelas: aluno lê só os próprios dados e não grava direto.
+- Realtime de ocupação.
+- Seed com a grade do mock.
+
+### Qualidade
+- 30 testes de regras e repositório (Vitest) e 21 testes do banco (PGlite).
+- `npm run check` roda tipos, lint e todos os testes.
+- Documentação: README, arquitetura, rastreabilidade das RNs, guia do Supabase e padrões de código.

@@ -1,0 +1,94 @@
+# Regras de negócio no código
+
+Rastreabilidade entre o documento **Regras de Negócio – Agenda de Aulas (App do Aluno)** e a implementação.
+
+- **Front:** onde a regra afeta a tela.
+- **Banco:** onde a regra é **garantida** (fonte da verdade com Supabase).
+- **Teste:** onde a regra é verificada.
+
+| RN | Regra | Front | Banco | Teste |
+| --- | --- | --- | --- | --- |
+| RN-01 | Grade fixa gera as aulas da semana | `data/mock/mockSchedule.ts` (modo mock) | `schedule_templates` + `ensure_class_sessions` | `mockAgendaRepository.test.ts`, `agenda.db.test.mjs` |
+| RN-02 | Aula tem uma modalidade, um professor e um local | `domain/types.ts` (`ClassInfo`) | `class_sessions` | — |
+| RN-03 | Término = início + duração | `domain/dates.ts` `computeEndTime` | — | `dates.test.ts` |
+| RN-04 | Grade do mock é exemplo | `mockSchedule.ts` | `supabase/seed.sql` | — |
+| RN-05 | Sem recorrência | uma reserva = uma `session_id`; avisos na Agenda e no painel | `bookings.session_id` | — |
+| RN-06 | Janela: semana atual + próxima (seg–sáb) | `rules.ts` `getBookingWindow`; `WeekSelector` limita a 2 semanas | `booking_window_start/end`; `book_class` → `OUT_OF_WINDOW` | `rules.test.ts`, `agenda.db.test.mjs` |
+| RN-07 | Uma reserva por aula | `assertCanBook` → `ALREADY_BOOKED` | `book_class` + índice único parcial | ambos |
+| RN-08 | Limite de vagas; "Lotada" | `getClassStatus` → `full` | `book_class` → `CLASS_FULL` (com lock) | ambos |
+| RN-09 | Aula iniciada: "Encerrada" | `hasStarted`, `getClassStatus` → `closed` | `book_class` → `CLASS_STARTED` | ambos |
+| RN-10 | Confirmação obrigatória | `features/booking/ClassSheet.tsx` | — | conferência visual |
+| RN-11 | Ocupação em tempo real | invalidação + `useRealtimeAgendaSync` | `booked_count` + publicação Realtime | `mockAgendaRepository.test.ts`, `agenda.db.test.mjs` |
+| RN-12 | 3 vagas ou menos em destaque | `isLowSeats` + classe `.low` | — | `rules.test.ts` |
+| RN-13 | Reservas simultâneas permitidas, sem limite | nenhuma restrição | nenhuma restrição | — |
+| RN-14 | Cancelar só com mais de 2h | `canCancel` (painel mostra "Cancelar reserva" ou aviso) | `cancel_booking` → `CANCEL_DEADLINE_PASSED` | ambos |
+| RN-15 | Cancelar libera a vaga na hora | invalidação | `cancel_booking`: `booked_count - 1` | ambos |
+| RN-16 | Cancelar por "Minhas aulas" ou "Reservado" | `MyClassesScreen` e `ClassCard` abrem o mesmo painel | — | conferência visual |
+| RN-17 | Mensagem de cancelamento | `MESSAGES.bookingCancelled` | — | — |
+| RN-18 a RN-21 | Lista de chamada, presença, avulso, acima da capacidade | — | `bookings.created_at` e `status` já preparados | **app admin: fora deste escopo** |
+| RN-22 | Sincronia de vagas | `useRealtimeAgendaSync` | Realtime em `class_sessions` | — |
+| Identificação (decisão do produto) | Sem login: nome e celular na primeira reserva, lembrados no aparelho | `domain/identity.ts`, `features/booking/IdentityFields.tsx` | `save_my_identity`; `book_class` → `IDENTITY_REQUIRED` | `identity.test.ts`, `mockAgendaRepository.test.ts`, `agenda.db.test.mjs` |
+
+## Identificação do aluno (sem login)
+
+Decisão do produto: **o aluno não tem login nem senha**. Só o administrador terá login.
+
+1. O aluno abre o link e vê a agenda com as vagas, sem nenhuma tela antes.
+2. Ao tocar em **Reservar**, o painel de confirmação pede **nome completo** e **celular com DDD**.
+3. Ao confirmar, os dados ficam salvos **no aparelho**. Nas próximas reservas o painel mostra "Reservando como **Nome** · Alterar", e o aluno só confirma.
+4. **Minhas aulas** mostra as reservas feitas neste aparelho.
+5. No **Perfil**, "Não sou eu" desconecta o aparelho (celular emprestado ou dados errados). As reservas continuam valendo para o admin.
+
+| Validação | Regra |
+| --- | --- |
+| Nome | 3 a 80 caracteres; espaços extras são removidos |
+| Celular | DDD + número (10 ou 11 dígitos); aceita máscara e +55 |
+
+**Limitações conhecidas** (inerentes a não ter login):
+- Trocar de aparelho ou limpar os dados do navegador "esquece" o aluno: ele informa nome e celular de novo, e as reservas antigas ficam no banco (o admin vê) mas não aparecem no aparelho novo.
+- Não há prova de que o celular informado é da pessoa. O admin identifica o aluno pelo nome e celular na lista de chamada.
+- Qualquer pessoa com o link consegue reservar. Proteção contra robôs: captcha (ver [SUPABASE.md](SUPABASE.md)).
+
+## Mensagens do sistema
+
+Centralizadas em [`src/domain/messages.ts`](../src/domain/messages.ts), com o texto exato do documento:
+
+| Situação | Mensagem |
+| --- | --- |
+| Reserva confirmada | "✅ Aula reservada! \<modalidade> às \<horário>" |
+| Reserva cancelada | "Reserva cancelada. A vaga foi liberada." |
+| Prazo encerrado | "Prazo de cancelamento encerrado (menos de 2h para o início)." |
+| Aviso na confirmação | "Esta reserva vale apenas para \<data>. Não se repete nas próximas semanas." |
+
+Erros vindos do servidor (por exemplo, a aula lotou enquanto o aluno confirmava) também viram mensagens em português.
+
+## Diferenças intencionais em relação ao mock
+
+| Item | Mock | App | Motivo |
+| --- | --- | --- | --- |
+| Moldura de celular e barra de status (hora, 📶 🔋) | Sempre visíveis | Removidas. No celular, o app ocupa a tela toda e respeita o notch. | O celular já mostra a barra de status dele. |
+| Computador | Mesma tela de celular dentro de uma moldura | **Layout de site** (≥ 900px): abas no topo, conteúdo centralizado, aulas em 2 colunas, painel como janela | Pedido do produto: no computador o app abre como site. |
+| Instalação | Não existe | Etiqueta **"Baixar app"** no cabeçalho do celular | Pedido do produto: facilitar a instalação do PWA. |
+| Contador da aba "Minhas aulas" | Reservas com data ≥ hoje (inclui aulas de hoje que já passaram) | Reservas cujo horário ainda não passou | Alinha com a RN ("número de reservas futuras") e com a lista "Próximas aulas". |
+| Hora atual | Congelada ao abrir a página | Atualiza a cada 30s | "Encerrada" e o prazo de cancelamento mudam sem recarregar. |
+| Logo | Não existe | Logo da academia centralizada no topo (celular e computador) | Pedido do produto. |
+| Identificação | Aluno fixo ("Mariana Souza", Plano Completo) | Nome e celular pedidos no painel da primeira reserva. Cabeçalho mostra "Olá 👋" até lá | Decisão do produto: sem login para o aluno. |
+| Perfil | Nome e plano | Nome e celular (plano só se o admin cadastrar); "Você ainda não se identificou" antes da 1ª reserva; botão "Não sou eu" | Consequência da identificação sem login. |
+| Carregando e erro | Não existem | "Carregando…" e "Tentar novamente" | Dados agora vêm da rede. |
+| Acessibilidade | Botões genéricos | `aria-*`, foco visível, `Esc` fecha o painel | Boa prática, sem mudança visual. |
+
+## Pontos em aberto (do documento original)
+
+Continuam pendentes de decisão. Como o código está hoje:
+
+- **Limite de reservas por dia ou semana:** sem limite (RN-13).
+- **Reservas em horários sobrepostos:** permitidas.
+- **Penalidade por falta:** não existe.
+- **Lista de espera:** não existe.
+- **Até quando reservar:** até o horário de início.
+- **Plano Básico × Completo:** sem diferença de acesso. `profiles.plan_name` é só informativo.
+- **Lembretes (push/WhatsApp):** não existe.
+- **Prazo de 2h e janela configuráveis:** fixos em `src/domain/policy.ts` **e** no SQL. Altere nos dois.
+- **Grade real:** usar `supabase/seed.sql` como modelo.
+- **Mesmo celular em aparelhos diferentes:** cada aparelho é um registro em `profiles`. O admin agrupa pelo celular. Não há bloqueio de reserva duplicada da mesma pessoa em dois aparelhos.
+- **Abuso (pessoa de fora ou robô lotando aulas):** captcha pendente (ver [SUPABASE.md](SUPABASE.md)). O admin poderá cancelar reservas.
