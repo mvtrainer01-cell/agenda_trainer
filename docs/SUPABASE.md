@@ -11,7 +11,9 @@ O app já está pronto para o Supabase. Falta criar o projeto e apontar as vari�
 
 **Opção A: painel (mais simples)**
 1. Abra **SQL Editor**.
-2. Cole e rode o conteúdo de [`supabase/migrations/20261126000000_init_agenda.sql`](../supabase/migrations/20261126000000_init_agenda.sql).
+2. Cole e rode, **nesta ordem**, o conteúdo de:
+   1. [`supabase/migrations/20261126000000_init_agenda.sql`](../supabase/migrations/20261126000000_init_agenda.sql) (app do aluno);
+   2. [`supabase/migrations/20261127000001_admin_attendance.sql`](../supabase/migrations/20261127000001_admin_attendance.sql) (painel do admin).
 3. Cole e rode [`supabase/seed.sql`](../supabase/seed.sql). Ajuste antes para a grade real da academia (RN-04).
 
 **Opção B: Supabase CLI (recomendada quando o projeto crescer)**
@@ -57,6 +59,22 @@ update public.profiles
   Mostra nome e celular do aluno, data, horário, modalidade, professor, local, quando reservou e se cancelou. Só o painel (service_role/postgres) lê esta visão; o app do aluno não tem acesso.
 - **Retenção de 2 meses:** a migração `20261127000000_retention_admin_view.sql` agenda no `pg_cron` a função `purge_old_records(2)`, todo dia às 00:30 (Brasília). Ela apaga as aulas com mais de 2 meses e as reservas delas. Para rodar na hora: `select * from public.purge_old_records(2);`. Para mudar o prazo, troque o número no job (**Integrations → Cron**).
 
+## 3.2. Criar o administrador
+
+O admin é o **único usuário com login**. Para criar:
+
+1. **Authentication → Users → Add user → Create new user**: informe o e-mail e uma senha forte e marque *Auto Confirm User*.
+2. No **SQL Editor**, dê o papel de admin:
+   ```sql
+   insert into public.staff (user_id)
+   select id from auth.users where email = 'email-do-admin@exemplo.com';
+   ```
+3. Pronto: no app, o botão **Admin** (topo) abre `/admin`, onde ele entra com esse e-mail e senha.
+
+Para tirar o acesso: `delete from public.staff where user_id = '<id>';`. Sem linha em `staff`, o login é recusado ("Este usuário não tem acesso ao painel") e todas as funções `admin_*` respondem `NOT_ADMIN`.
+
+> Não existe cadastro de admin pelo app, de propósito: ninguém consegue se promover a admin.
+
 ## 4. Ligar o app
 
 Em **Project Settings → API**, copie a URL e a chave **pública** (publishable ou anon).
@@ -83,7 +101,7 @@ A migração já adiciona `class_sessions` à publicação `supabase_realtime`. 
 3. Em **Settings → Environment Variables**, cadastre as três variáveis do passo 4.
 4. Faça o deploy. Cada push na branch principal publica de novo.
 
-O app é uma única página, sem rotas, então não precisa de `vercel.json`.
+O app é uma única página com duas rotas (`/` e `/admin`). O [`vercel.json`](../vercel.json) devolve o `index.html` para qualquer caminho, então abrir `/admin` direto (ou recarregar a página) funciona.
 
 ## 7. Tipos gerados (opcional, recomendado)
 
@@ -106,8 +124,14 @@ Depois, use `createClient<Database>(...)` em `client.ts` e troque os tipos de `r
 | `booking_window_start/end()` | interna/app | Janela de agendamento no fuso de São Paulo |
 | `purge_old_records(p_months)` | pg_cron (diário) | Apaga aulas e reservas com mais de N meses (padrão 2) |
 | `admin_bookings` (visão) | painel do Supabase | Reservas com aluno e aula, para o admin |
+| `is_admin()` | painel | `true` se o usuário logado está em `staff` |
+| `admin_list_sessions(p_from, p_to)` | painel | Aulas do período (até 31 dias) com ocupação, avulsos e presenças |
+| `admin_get_roster(p_session_id)` | painel | Lista de chamada: reservas (nome, celular, plano, momento) + pessoas sem reserva (RN-18) |
+| `admin_save_attendance(p_session_id, p_present_ids)` | painel | Grava a chamada: presentes marcados, demais como falta (RN-19) |
+| `admin_add_walk_in(p_session_id, p_full_name, p_phone, p_kind, p_present)` | painel | Pessoa sem reserva; soma em `booked_count`, sem limite de capacidade (RN-20, RN-21) |
+| `admin_remove_walk_in(p_walk_in_id)` | painel | Remove a pessoa e libera a vaga |
 
-Códigos de erro possíveis: `NOT_AUTHENTICATED`, `IDENTITY_REQUIRED`, `INVALID_NAME`, `INVALID_PHONE`, `CLASS_NOT_FOUND`, `OUT_OF_WINDOW`, `CLASS_STARTED`, `ALREADY_BOOKED`, `CLASS_FULL`, `BOOKING_NOT_FOUND`, `CANCEL_DEADLINE_PASSED`.
+Códigos de erro possíveis: `NOT_AUTHENTICATED`, `IDENTITY_REQUIRED`, `INVALID_NAME`, `INVALID_PHONE`, `CLASS_NOT_FOUND`, `OUT_OF_WINDOW`, `CLASS_STARTED`, `ALREADY_BOOKED`, `CLASS_FULL`, `BOOKING_NOT_FOUND`, `CANCEL_DEADLINE_PASSED`, `NOT_ADMIN`, `WALK_IN_NOT_FOUND`.
 
 ## Observações
 

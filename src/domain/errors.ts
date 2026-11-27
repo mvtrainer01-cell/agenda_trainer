@@ -14,6 +14,10 @@ export const BOOKING_ERROR_CODES = [
   'IDENTITY_REQUIRED',
   'INVALID_NAME',
   'INVALID_PHONE',
+  // Painel do admin
+  'INVALID_CREDENTIALS',
+  'NOT_ADMIN',
+  'WALK_IN_NOT_FOUND',
 ] as const
 
 export type BookingErrorCode = (typeof BOOKING_ERROR_CODES)[number] | 'UNKNOWN'

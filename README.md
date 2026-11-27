@@ -1,11 +1,12 @@
-# Agenda de Aulas — App do Aluno
+# Agenda de Aulas — MV Trainer
 
-PWA mobile first para o aluno reservar vagas nas aulas da academia, uma aula por vez, sem recorrência.
+PWA mobile first para o aluno reservar vagas nas aulas da academia, uma aula por vez, sem recorrência, e painel do administrador para a lista de chamada.
 A interface reproduz o mock "Agenda academia", e as regras seguem o documento **Regras de Negócio – Agenda de Aulas (App do Aluno)**.
 
 | | |
 | --- | --- |
-| **Telas** | Agenda · Minhas aulas · Perfil. **Sem login:** nome e celular são pedidos na primeira reserva |
+| **Aluno** | Agenda · Minhas aulas · Perfil. **Sem login:** nome e celular são pedidos na primeira reserva |
+| **Admin** (`/admin`) | Botão "Admin" no topo → login (e-mail e senha) → aulas e presenças · lista de chamada · adicionar pessoa sem reserva |
 | **Layout** | Celular: mobile first, com etiqueta "Baixar app" (PWA). Computador (≥ 900px): layout de site. |
 | **Stack** | React 19 · TypeScript 7 (estrito) · Vite 8 · TanStack Query 5 · vite-plugin-pwa · Supabase |
 | **Testes** | Vitest (regras e repositório) + PGlite (migração e regras do banco) |
@@ -25,7 +26,7 @@ O app roda de duas formas, escolhidas por `VITE_DATA_SOURCE` no `.env.local`:
 
 | Modo | Para que serve | Precisa de |
 | --- | --- | --- |
-| `mock` (padrão) | Desenvolver a interface sem backend. Igual ao protótipo: ocupação simulada e reservas salvas no navegador. | nada |
+| `mock` (padrão) | Desenvolver a interface sem backend. Igual ao protótipo: ocupação simulada e reservas salvas no navegador. Admin de demonstração: `admin@mvtrainer.com` / `admin123`. | nada |
 | `supabase` | Banco real e vagas em tempo real. | `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (ver [docs/SUPABASE.md](docs/SUPABASE.md)) |
 
 ## Scripts
@@ -53,7 +54,8 @@ src/
 │   ├── booking/      painel de confirmar/cancelar reserva + nome e celular
 │   ├── my-classes/   Minhas aulas
 │   ├── profile/      Perfil
-│   └── install/      etiqueta "Baixar app" (instalação do PWA)
+│   ├── install/      etiqueta "Baixar app" (instalação do PWA)
+│   └── admin/        painel do administrador (carregado só em /admin)
 ├── shared/      Componentes e utilitários reaproveitáveis (toast, bottom sheet...)
 ├── app/         Casca do app: abas, cabeçalho, navegação
 ├── config/      Leitura e validação do .env

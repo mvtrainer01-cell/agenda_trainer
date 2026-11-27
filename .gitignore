@@ -34,3 +34,9 @@ dev-dist
 # Supabase CLI (arquivos locais)
 supabase/.temp
 supabase/.branches
+
+.vercel
+.env*
+
+# Claude Code: configurações pessoais (não versionar)
+.claude/settings.local.json

@@ -11,7 +11,7 @@ export interface AppServices {
 }
 
 /** localStorage pode lançar erro (modo privado, bloqueado). Cai para memória. */
-function safeLocalStorage(): KeyValueStorage {
+export function safeLocalStorage(): KeyValueStorage {
   try {
     const probe = '__mv_agenda_probe__'
     window.localStorage.setItem(probe, probe)

@@ -6,6 +6,14 @@ export const MESSAGES = {
   bookingCancelled: 'Reserva cancelada. A vaga foi liberada.',
   cancelDeadlinePassed: 'Prazo de cancelamento encerrado (menos de 2h para o início).',
   identityForgotten: 'Pronto. Na próxima reserva, informe seu nome e celular.',
+  // Painel do admin (textos do mock "Admin Agenda")
+  attendanceSaved: (present: number, total: number) => `✅ Chamada salva: ${present} de ${total} presentes`,
+  walkInAdded: (name: string) => `✅ ${name} adicionado(a) à aula`,
+  walkInRemoved: 'Pessoa removida da aula',
+  walkInNameRequired: 'Informe o nome da pessoa',
+  walkInPhoneInvalid: 'Telefone inválido. Use DDD + número.',
+  aboveCapacity: (listed: number, capacity: number) =>
+    `⚠️ A aula já está com ${listed} de ${capacity} vagas. A pessoa entra acima da capacidade.`,
 } as const
 
 const ERROR_MESSAGES: Record<BookingErrorCode, string> = {
@@ -20,6 +28,9 @@ const ERROR_MESSAGES: Record<BookingErrorCode, string> = {
   IDENTITY_REQUIRED: 'Informe seu nome e celular para reservar.',
   INVALID_NAME: 'Informe seu nome.',
   INVALID_PHONE: 'Celular inválido. Use DDD + número.',
+  INVALID_CREDENTIALS: 'E-mail ou senha inválidos.',
+  NOT_ADMIN: 'Este usuário não tem acesso ao painel do administrador.',
+  WALK_IN_NOT_FOUND: 'Pessoa não encontrada nesta aula.',
   UNKNOWN: 'Algo deu errado. Tente novamente.',
 }
 

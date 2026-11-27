@@ -10,8 +10,8 @@
  * aparelho, e grava nome e celular em `profiles` (`save_my_identity`). O aluno
  * não vê login nem senha; o banco passa a saber quem é por `auth.uid()`.
  */
-import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js'
-import { BookingError, isBookingErrorCode } from '../../domain/errors'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { BookingError } from '../../domain/errors'
 import { validateIdentity } from '../../domain/identity'
 import type { AgendaRepository } from '../AgendaRepository'
 import {
@@ -24,23 +24,7 @@ import {
   type MyBookingRow,
   type ProfileRow,
 } from './rows'
-
-/** Converte o erro do banco em `BookingError` com o código de negócio. */
-function toBookingError(error: PostgrestError): BookingError {
-  if (isBookingErrorCode(error.message)) return new BookingError(error.message)
-  if (error.code === 'PGRST301') return new BookingError('NOT_AUTHENTICATED') // JWT inválido/expirado
-  return new BookingError('UNKNOWN', error.message)
-}
-
-/**
- * Extrai `data` ou lança o erro de negócio. O tipo `T` é declarado aqui, na
- * fronteira com o banco, porque ainda não há tipos gerados do Supabase.
- */
-function unwrap<T>({ data, error }: { data: unknown; error: PostgrestError | null }): T {
-  if (error) throw toBookingError(error)
-  if (data === null || data === undefined) throw new BookingError('UNKNOWN', 'Resposta vazia do servidor.')
-  return data as T
-}
+import { toBookingError, unwrap } from './supabaseErrors'
 
 export function createSupabaseAgendaRepository(client: SupabaseClient): AgendaRepository {
   /** Id da sessão anônima deste aparelho, ou `null` se o aluno ainda não se identificou. */

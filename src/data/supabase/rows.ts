@@ -5,6 +5,7 @@
  * Quando o projeto Supabase existir, estes tipos podem ser substituídos pelos
  * gerados com `npx supabase gen types typescript` (ver docs/SUPABASE.md).
  */
+import type { AdminSession, RosterEntry, WalkInType } from '../../domain/admin'
 import type { Booking, ClassInfo, ClassSession, Modality, Student } from '../../domain/types'
 
 export interface ModalityRow {
@@ -84,4 +85,43 @@ export const toBooking = (row: MyBookingRow): Booking => ({
   id: row.booking_id,
   createdAt: new Date(row.booked_at),
   session: toClassInfo(row),
+})
+
+// ---------------------------------------------------------------------------
+// Painel do admin (funções admin_*)
+// ---------------------------------------------------------------------------
+
+export interface AdminSessionRow extends ClassInfoRow {
+  booked_count: number
+  walk_in_count: number
+  present_count: number
+}
+
+export interface RosterRow {
+  entry_id: string
+  kind: 'booking' | 'walk_in'
+  full_name: string
+  phone: string | null
+  plan_name: string | null
+  created_at: string
+  walk_in_type: WalkInType | null
+  present: boolean
+}
+
+export const toAdminSession = (row: AdminSessionRow): AdminSession => ({
+  ...toClassInfo(row),
+  bookedCount: row.booked_count,
+  walkInCount: row.walk_in_count,
+  presentCount: row.present_count,
+})
+
+export const toRosterEntry = (row: RosterRow): RosterEntry => ({
+  id: row.entry_id,
+  kind: row.kind,
+  fullName: row.full_name,
+  phone: row.phone,
+  planName: row.plan_name,
+  createdAt: new Date(row.created_at),
+  walkInType: row.walk_in_type,
+  present: row.present,
 })

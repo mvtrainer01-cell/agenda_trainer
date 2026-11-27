@@ -32,6 +32,7 @@ button:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
 }
 /* Logo centralizada de verdade: colunas laterais iguais, ação na da direita. */
 .app-header-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: 10px; }
+.app-header-start { grid-column: 1; justify-self: start; }
 .app-header-logo { grid-column: 2; display: block; height: 52px; width: auto; }
 .app-header-action { grid-column: 3; justify-self: end; }
 .app-header .hello { font-size: 13px; opacity: .7; }

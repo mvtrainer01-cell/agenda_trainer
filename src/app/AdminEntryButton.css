@@ -1,0 +1,22 @@
+/* Botão discreto no cabeçalho preto: o público principal é o aluno. */
+.admin-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  color: #fff;
+  border: 1px solid #ffffff40;
+  border-radius: 999px;
+  padding: 6px 11px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.admin-entry .ic-sm { flex-shrink: 0; }
+.admin-entry:active { background: #ffffff17; }
+
+@media (min-width: 900px) {
+  .admin-entry:hover { background: #ffffff17; }
+}

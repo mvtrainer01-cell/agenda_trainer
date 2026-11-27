@@ -25,7 +25,11 @@ Rastreabilidade entre o documento **Regras de Negócio – Agenda de Aulas (App 
 | RN-15 | Cancelar libera a vaga na hora | invalidação | `cancel_booking`: `booked_count - 1` | ambos |
 | RN-16 | Cancelar por "Minhas aulas" ou "Reservado" | `MyClassesScreen` e `ClassCard` abrem o mesmo painel | — | conferência visual |
 | RN-17 | Mensagem de cancelamento | `MESSAGES.bookingCancelled` | — | — |
-| RN-18 a RN-21 | Lista de chamada, presença, avulso, acima da capacidade | — | `bookings.created_at` e `status` já preparados | **app admin: fora deste escopo** |
+| RN-18 | Lista de chamada com alunos e momento da reserva | `features/admin/AttendanceScreen.tsx`; `formatBookedAgo`, `sortRoster` | `admin_get_roster` | `admin.test.ts`, `mockAdminRepository.test.ts`, `agenda.db.test.mjs` |
+| RN-19 | Presença marcada pelo admin; sem check = falta | rascunho local + "Salvar chamada" | `admin_save_attendance` (`bookings.attended`, `walk_ins.present`) | ambos |
+| RN-20 | Pessoa sem reserva entra na chamada e conta na ocupação | `AddPersonSheet` (avulso, experimental, aluno) | `walk_ins` + `admin_add_walk_in` (`booked_count + 1`) | ambos |
+| RN-21 | Admin pode passar da capacidade, com aviso | aviso em "Adicionar pessoa" e "N acima da capacidade" | `admin_add_walk_in` sem checagem de vagas | ambos |
+| Acesso do admin (decisão do produto) | Único login do sistema (e-mail e senha) | botão "Admin" → `/admin` | tabela `staff`, `is_admin()`, `assert_admin()` em todas as funções `admin_*` | `agenda.db.test.mjs` |
 | RN-22 | Sincronia de vagas | `useRealtimeAgendaSync` | Realtime em `class_sessions` | — |
 | Identificação (decisão do produto) | Sem login: nome e celular na primeira reserva, lembrados no aparelho | `domain/identity.ts`, `features/booking/IdentityFields.tsx` | `save_my_identity`; `book_class` → `IDENTITY_REQUIRED` | `identity.test.ts`, `mockAgendaRepository.test.ts`, `agenda.db.test.mjs` |
 
@@ -76,6 +80,19 @@ Erros vindos do servidor (por exemplo, a aula lotou enquanto o aluno confirmava)
 | Perfil | Nome e plano | Nome e celular (plano só se o admin cadastrar); "Você ainda não se identificou" antes da 1ª reserva; botão "Não sou eu" | Consequência da identificação sem login. |
 | Carregando e erro | Não existem | "Carregando…" e "Tentar novamente" | Dados agora vêm da rede. |
 | Acessibilidade | Botões genéricos | `aria-*`, foco visível, `Esc` fecha o painel | Boa prática, sem mudança visual. |
+
+## Diferenças intencionais em relação ao mock do admin
+
+| Item | Mock "Admin Agenda" | App | Motivo |
+| --- | --- | --- | --- |
+| Acesso | Abre direto | Botão **Admin** no topo do app do aluno → `/admin` → login com e-mail e senha | Pedido do produto: o admin é o único com login. |
+| Sair | Não existe | Botão "Sair" ao lado do selo ADMIN | Encerrar a sessão do admin. |
+| Moldura e barra de status | Celular simulado | Removidas (como no app do aluno). No computador, conteúdo centralizado (até 760px) | Mesmo padrão do app do aluno. |
+| Alunos da chamada | Nomes inventados | No mock: nomes simulados + o aluno deste navegador. No Supabase: nome, celular e plano reais | Dados reais. |
+| Linha do aluno | "Plano · reservou …" | Plano, se houver; senão, o **celular** | Plano é opcional (aluno sem login). |
+| Presença | Gravada a cada toque | Marcações ficam num rascunho até **"Salvar chamada"**; voltar sem salvar pede confirmação | Uma gravação por chamada no servidor, e o botão "Salvar" passa a ter efeito real. |
+| Telefone do avulso | Texto livre | Opcional, mas validado (DDD + número) se informado | Mesmo padrão do celular do aluno. |
+| Campos de texto | 14–15px | 16px | Evita o zoom automático do iPhone ao focar. |
 
 ## Pontos em aberto (do documento original)
 

@@ -1,3 +1,4 @@
+import { AdminEntryButton } from './AdminEntryButton'
 import { BrandLogo } from './BrandLogo'
 import { NavButtons } from './NavButtons'
 import type { NavProps } from './tabs'
@@ -20,16 +21,15 @@ export function TopBar({ nav, greeting, initials }: TopBarProps) {
           </nav>
         )}
         <BrandLogo height={54} className="topbar-logo" />
-        {greeting && (
-          <div className="topbar-user">
-            <span>{greeting}</span>
-            {initials && (
-              <span className="topbar-avatar" aria-hidden="true">
-                {initials}
-              </span>
-            )}
-          </div>
-        )}
+        <div className="topbar-user">
+          <AdminEntryButton />
+          {greeting && <span>{greeting}</span>}
+          {initials && (
+            <span className="topbar-avatar" aria-hidden="true">
+              {initials}
+            </span>
+          )}
+        </div>
       </div>
     </header>
   )

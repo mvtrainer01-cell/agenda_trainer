@@ -59,6 +59,15 @@ O ponto de corte fica em `DESKTOP_MEDIA_QUERY` (`app/tabs.ts`) e nas `@media (mi
 - `platform.ts` detecta iPhone, Android e Safari a partir do `userAgent` (função pura e testada) e se o app já está instalado (`display-mode: standalone`).
 - `InstallAppButton` decide: instalação nativa quando o navegador oferece; senão, passo a passo por plataforma. Não aparece no computador nem com o app instalado.
 
+### `features/admin/`: painel do administrador
+- Rota `/admin` (`app/route.ts`, sem biblioteca de rotas). O botão **Admin** do topo leva até ela.
+- `AdminApp` é carregado **sob demanda** (`React.lazy`): o aluno não baixa o código do painel.
+- Contrato próprio, `data/AdminRepository.ts`, com mock e Supabase. A escolha fica em `data/createAdminServices.ts`.
+- No Supabase, o admin usa um **cliente separado** (`getSupabaseAdminClient`, outra chave de sessão). Assim, o login do admin num aparelho não apaga a sessão anônima de um aluno.
+- Telas: `AdminHome` (semana, resumo, filtros, aulas) e `AttendanceScreen` (chamada), que desliza por cima como no mock, mais o `AddPersonSheet`.
+- Regras puras em `domain/admin.ts` (situação da aula, ordem da chamada, validação do avulso).
+- No mock, os dois apps compartilham o `localStorage` (`data/mock/mockStore.ts`): o avulso adicionado pelo admin ocupa vaga na agenda do aluno.
+
 ### `shared/`: reutilizáveis
 Toast, bottom sheet (renderizado por portal no `<body>`, rola por dentro quando o conteúdo é alto), estados de carregamento/erro, ícones, `useNow` (relógio que atualiza a cada 30s), `useMediaQuery` e formatação.
 
@@ -100,7 +109,8 @@ As aulas são **geradas sob demanda** pela função `list_classes` para a janela
 | Interface de repositório + mock | Permite desenvolver e testar sem backend. Trocar de backend não mexe nas telas. |
 | Regras críticas no banco (funções SQL) | O front pode ser burlado. O banco é a fonte da verdade, e o lock evita overbooking. |
 | `booked_count` desnormalizado em `class_sessions` | Permite Realtime de ocupação sem expor quem reservou e torna a leitura barata. |
-| Sem roteador (abas por estado) | Fiel ao mock e simples. Ver "Evoluções" se precisar de URLs por tela. |
+| Sem biblioteca de rotas | O app tem duas rotas (`/` e `/admin`) e abas por estado. `app/route.ts` resolve com a History API. Ver "Evoluções". |
+| Admin no mesmo app, carregado sob demanda | Um deploy só, e o aluno não baixa o painel. A segurança está no banco (`assert_admin`), não em esconder a tela. |
 | Navegação sem biblioteca de estado global | O estado do servidor fica no React Query e o da interface é pequeno (fica no `App`). |
 
 ## Fuso horário
@@ -109,7 +119,8 @@ O horário oficial é **America/Sao_Paulo**. O banco calcula `class_date` e `sta
 
 ## Evoluções previstas
 
-- **Área do admin** (RN-18 a RN-21): única parte com login (e-mail e senha). Lista de chamada com nome e celular, presença, pessoa sem reserva e lotação acima da capacidade. Exige uma tabela `staff`/função `is_admin()` nas políticas RLS (sessão anônima nunca é admin) e uma forma de registrar avulsos que também conte em `booked_count`.
+- **Admin: gestão** de alunos (plano e validade), grade e modalidades pelo painel. Hoje isso é feito no Supabase.
+- **Admin: cancelar reserva** de um aluno (ex.: reserva abusiva).
 - **Captcha** na criação da sessão anônima, antes de divulgar o link.
 - **Roteador** (ex.: React Router), se for preciso abrir telas por link ou usar o botão "voltar" do Android entre abas.
 - **Tipos gerados do Supabase** (`supabase gen types`) para substituir `data/supabase/rows.ts`.

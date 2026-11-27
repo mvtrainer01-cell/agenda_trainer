@@ -1,0 +1,54 @@
+/* Tela "Aulas e presenças" (mock: .week, .summary, .filters, .slot). */
+
+.adm-week { background: var(--ink); padding: 0 12px 16px; border-radius: 0 0 24px 24px; }
+.adm-week-nav { display: flex; justify-content: space-between; align-items: center; color: #fff; padding: 0 8px 10px; }
+.adm-week-nav span { font-size: 13px; font-weight: 600; opacity: .85; text-align: center; }
+.adm-week-nav button { background: #ffffff17; border: 0; color: #fff; width: 32px; height: 32px; border-radius: 10px; font-size: 16px; cursor: pointer; flex-shrink: 0; }
+.adm-week-nav button:disabled { opacity: .25; cursor: default; }
+
+.adm-days { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.adm-day { background: #ffffff10; border: 0; color: #fff; border-radius: 14px; padding: 9px 0 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: inherit; }
+.adm-day small { font-size: 11px; opacity: .7; text-transform: uppercase; }
+.adm-day b { font-size: 18px; }
+.adm-day em { font-style: normal; font-size: 10px; opacity: .75; }
+.adm-day.sel { background: var(--brand); }
+.adm-day.today small::after { content: '•'; margin-left: 2px; color: #4ade80; }
+
+.adm-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 16px 16px 4px; }
+.adm-sum { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.adm-sum b { font-size: 20px; display: block; }
+.adm-sum small { font-size: 11px; color: var(--muted); }
+
+.adm-filters { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 4px; }
+.adm-filters::-webkit-scrollbar { display: none; }
+.adm-chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; color: var(--ink); font-family: inherit; display: flex; align-items: center; gap: 6px; }
+.adm-chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.adm-chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.adm-slot { background: var(--card); border-radius: 18px; padding: 14px; display: flex; gap: 12px; align-items: center; border: 1px solid var(--line); position: relative; overflow: hidden; cursor: pointer; text-align: left; font-family: inherit; width: 100%; color: var(--ink); }
+.adm-slot:active { transform: scale(.99); }
+.adm-slot::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
+.adm-time { width: 54px; text-align: center; flex-shrink: 0; }
+.adm-time b { font-size: 17px; display: block; }
+.adm-time small { font-size: 11px; color: var(--muted); }
+.adm-info { flex: 1; min-width: 0; }
+.adm-tag { font-size: 11px; font-weight: 700; color: var(--c); text-transform: uppercase; letter-spacing: .4px; }
+.adm-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.adm-count { text-align: right; flex-shrink: 0; }
+.adm-count b { font-size: 18px; }
+.adm-count small { display: block; font-size: 11px; color: var(--muted); }
+.adm-count .adm-walkins { color: var(--brand); font-weight: 700; }
+.adm-chev { color: #c0c4cc; font-size: 20px; margin-left: 2px; }
+
+.adm-state { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 999px; margin-top: 5px; }
+.adm-state.done { background: var(--brand); color: #fff; }
+.adm-state.open { background: var(--ink); color: var(--brand-2); }
+.adm-state.next { background: var(--tint-2); color: var(--brand-dark); }
+
+@media (min-width: 900px) {
+  .adm-week { border-radius: 0; padding: 4px 24px 20px; }
+  .adm-days { gap: 10px; }
+  .adm-summary { padding: 20px 0 4px; gap: 12px; }
+  .adm-filters { padding: 14px 0 4px; }
+  .adm-slot:hover { border-color: #cfd4cf; }
+}

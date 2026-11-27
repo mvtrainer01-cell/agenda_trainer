@@ -1,34 +1,30 @@
 /**
- * Implementação simulada do repositório, fiel ao protótipo HTML:
- * - a ocupação das aulas é "simulada" por um hash do id (sempre a mesma);
+ * Implementação simulada do repositório do aluno, fiel ao protótipo HTML:
+ * - a ocupação das aulas é "simulada" por um hash do id (sempre a mesma),
+ *   somada à reserva deste navegador e às pessoas adicionadas pelo admin;
  * - a identificação (nome e celular) e as reservas ficam no localStorage;
  * - as mesmas regras de negócio do banco são aplicadas (domain/rules.ts).
  */
-import { addDays, combineDateTime, parseIsoDate, startOfDay, toIsoDate } from '../../domain/dates'
+import { addDays, parseIsoDate, startOfDay, toIsoDate } from '../../domain/dates'
 import { BookingError } from '../../domain/errors'
 import { validateIdentity, type StudentIdentity } from '../../domain/identity'
 import { assertCanBook, assertCanCancel, getBookingWindow } from '../../domain/rules'
-import type { Booking, ClassInfo, ClassSession, IsoDate, Student, TimeOfDay } from '../../domain/types'
+import type { Booking, ClassInfo, ClassSession, Student } from '../../domain/types'
 import type { AgendaRepository } from '../AgendaRepository'
-import { gridForWeekday, MOCK_MODALITIES } from './mockSchedule'
+import { MOCK_MODALITIES } from './mockSchedule'
+import {
+  findMockClassInfo,
+  MOCK_KEYS,
+  mockClassesOn,
+  readJson,
+  simulatedTakenSeats,
+  writeJson,
+  type KeyValueStorage,
+  type StoredBookings,
+  type StoredWalkIns,
+} from './mockStore'
 
-/** Subconjunto do `Storage` do navegador. Permite testar sem `window`. */
-export interface KeyValueStorage {
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-  removeItem(key: string): void
-}
-
-interface StoredBooking {
-  bookingId: string
-  sessionId: string
-  createdAt: string
-}
-
-type StoredBookings = Record<string, StoredBooking>
-
-export const MOCK_STORAGE_KEY = 'mv-agenda:mock-bookings:v1'
-export const MOCK_IDENTITY_KEY = 'mv-agenda:mock-identity:v1'
+export type { KeyValueStorage } from './mockStore'
 
 export interface MockRepositoryOptions {
   storage: KeyValueStorage
@@ -36,80 +32,27 @@ export interface MockRepositoryOptions {
   now?: () => Date
 }
 
-/** Mesmo hash do protótipo: gera uma ocupação estável por aula. */
-function hash(value: string): number {
-  let h = 0
-  for (const char of value) h = (h * 31 + char.charCodeAt(0)) >>> 0
-  return h
-}
-
-const sessionIdOf = (date: IsoDate, time: TimeOfDay, modalityId: string) => `${date}_${time}_${modalityId}`
-
 export function createMockAgendaRepository({ storage, now = () => new Date() }: MockRepositoryOptions): AgendaRepository {
   const listeners = new Set<() => void>()
-
   const notifyAll = () => listeners.forEach((notify) => notify())
 
-  function readJson<T>(key: string): T | null {
-    try {
-      const raw = storage.getItem(key)
-      return raw ? (JSON.parse(raw) as T) : null
-    } catch {
-      return null
-    }
-  }
-
-  /** `null` apaga a chave. Falhas (navegação privada, cota cheia) são ignoradas: o mock segue sem persistir. */
-  function writeJson(key: string, value: unknown): void {
-    try {
-      if (value === null) storage.removeItem(key)
-      else storage.setItem(key, JSON.stringify(value))
-    } catch {
-      // ver comentário acima
-    }
-  }
-
-  const readBookings = (): StoredBookings => readJson<StoredBookings>(MOCK_STORAGE_KEY) ?? {}
-  const readIdentity = (): StudentIdentity | null => readJson<StudentIdentity>(MOCK_IDENTITY_KEY)
+  const readBookings = (): StoredBookings => readJson<StoredBookings>(storage, MOCK_KEYS.bookings) ?? {}
+  const readIdentity = (): StudentIdentity | null => readJson<StudentIdentity>(storage, MOCK_KEYS.identity)
+  const readWalkIns = (): StoredWalkIns => readJson<StoredWalkIns>(storage, MOCK_KEYS.walkIns) ?? {}
 
   function writeBookings(bookings: StoredBookings): void {
-    writeJson(MOCK_STORAGE_KEY, bookings)
+    writeJson(storage, MOCK_KEYS.bookings, bookings)
     notifyAll()
   }
 
-  function buildClassInfo(date: IsoDate, time: TimeOfDay, modalityId: string): ClassInfo {
-    const modality = MOCK_MODALITIES[modalityId]
-    if (!modality) throw new BookingError('CLASS_NOT_FOUND')
-    return {
-      id: sessionIdOf(date, time, modalityId),
-      modalityId,
-      date,
-      time,
-      startsAt: combineDateTime(date, time),
-      durationMin: modality.durationMin,
-      capacity: modality.capacity,
-      coach: modality.coach,
-      room: modality.room,
-    }
-  }
-
-  function buildSession(info: ClassInfo, bookings: StoredBookings): ClassSession {
+  function buildSession(info: ClassInfo, bookings: StoredBookings, walkIns: StoredWalkIns): ClassSession {
     const mine = bookings[info.id]
-    const simulatedTaken = hash(info.id) % (info.capacity + 1)
     return {
       ...info,
-      takenSeats: Math.min(info.capacity, simulatedTaken + (mine ? 1 : 0)),
+      // RN-20/RN-21: pessoas adicionadas pelo admin contam e podem passar da capacidade.
+      takenSeats: simulatedTakenSeats(info) + (mine ? 1 : 0) + (walkIns[info.id]?.length ?? 0),
       myBookingId: mine?.bookingId ?? null,
     }
-  }
-
-  /** Reconstrói a aula a partir do id `YYYY-MM-DD_HH:MM_modalidade`. */
-  function findClassInfo(sessionId: string): ClassInfo {
-    const [date, time, modalityId] = sessionId.split('_')
-    if (!date || !time || !modalityId) throw new BookingError('CLASS_NOT_FOUND')
-    const scheduled = gridForWeekday(parseIsoDate(date).getDay()).some(([t, m]) => t === time && m === modalityId)
-    if (!scheduled) throw new BookingError('CLASS_NOT_FOUND')
-    return buildClassInfo(date, time, modalityId)
   }
 
   return {
@@ -121,14 +64,14 @@ export function createMockAgendaRepository({ storage, now = () => new Date() }: 
     async saveIdentity(identity) {
       const result = validateIdentity(identity)
       if (!result.ok) throw new BookingError(result.errors.fullName ? 'INVALID_NAME' : 'INVALID_PHONE')
-      writeJson(MOCK_IDENTITY_KEY, result.value)
+      writeJson(storage, MOCK_KEYS.identity, result.value)
       notifyAll()
     },
 
     async forgetIdentity() {
-      // As reservas eram desta pessoa: saem do aparelho junto com ela.
-      writeJson(MOCK_IDENTITY_KEY, null)
-      writeJson(MOCK_STORAGE_KEY, null)
+      // No mock não há servidor para guardar as reservas: elas saem junto com a pessoa.
+      writeJson(storage, MOCK_KEYS.identity, null)
+      writeJson(storage, MOCK_KEYS.bookings, null)
       notifyAll()
     },
 
@@ -140,13 +83,11 @@ export function createMockAgendaRepository({ storage, now = () => new Date() }: 
 
     async listClasses() {
       const bookings = readBookings()
+      const walkIns = readWalkIns()
       const bookingWindow = getBookingWindow(startOfDay(now()))
       const sessions: ClassSession[] = []
       for (let day = parseIsoDate(bookingWindow.start); toIsoDate(day) <= bookingWindow.end; day = addDays(day, 1)) {
-        const date = toIsoDate(day)
-        for (const [time, modalityId] of gridForWeekday(day.getDay())) {
-          sessions.push(buildSession(buildClassInfo(date, time, modalityId), bookings))
-        }
+        for (const info of mockClassesOn(toIsoDate(day))) sessions.push(buildSession(info, bookings, walkIns))
       }
       return sessions
     },
@@ -154,7 +95,7 @@ export function createMockAgendaRepository({ storage, now = () => new Date() }: 
     async listMyBookings(): Promise<Booking[]> {
       return Object.values(readBookings()).flatMap((stored) => {
         try {
-          const session = findClassInfo(stored.sessionId)
+          const session = findMockClassInfo(stored.sessionId)
           return [{ id: stored.bookingId, createdAt: new Date(stored.createdAt), session }]
         } catch {
           return [] // reserva antiga de uma grade que não existe mais
@@ -165,7 +106,7 @@ export function createMockAgendaRepository({ storage, now = () => new Date() }: 
     async bookClass(sessionId) {
       if (!readIdentity()) throw new BookingError('IDENTITY_REQUIRED')
       const bookings = readBookings()
-      const session = buildSession(findClassInfo(sessionId), bookings)
+      const session = buildSession(findMockClassInfo(sessionId), bookings, readWalkIns())
       assertCanBook(session, now())
       bookings[sessionId] = { bookingId: `bk_${sessionId}`, sessionId, createdAt: now().toISOString() }
       writeBookings(bookings)
@@ -175,14 +116,20 @@ export function createMockAgendaRepository({ storage, now = () => new Date() }: 
       const bookings = readBookings()
       const stored = Object.values(bookings).find((b) => b.bookingId === bookingId)
       if (!stored) throw new BookingError('BOOKING_NOT_FOUND')
-      assertCanCancel(findClassInfo(stored.sessionId).startsAt, now())
+      assertCanCancel(findMockClassInfo(stored.sessionId).startsAt, now())
       delete bookings[stored.sessionId]
       writeBookings(bookings)
     },
 
     subscribeToChanges(onChange) {
       listeners.add(onChange)
-      return () => listeners.delete(onChange)
+      // Outra aba (ex.: o painel do admin) mudou os dados simulados.
+      const onStorage = (event: StorageEvent) => event.key?.startsWith('mv-agenda:') && onChange()
+      if (typeof window !== 'undefined') window.addEventListener('storage', onStorage)
+      return () => {
+        listeners.delete(onChange)
+        if (typeof window !== 'undefined') window.removeEventListener('storage', onStorage)
+      }
     },
   }
 }

@@ -171,5 +171,70 @@ check('limpeza mantém aula com menos de 2 meses', (await db.query(`select 1 fro
 check('limpeza não toca na agenda atual', (await db.query(`select count(*)::int n from public.class_sessions where starts_at > now() - interval '7 days'`)).rows[0].n >= 80)
 await expectError('retenção inválida', 'select * from public.purge_old_records(0)', 'INVALID_RETENTION')
 
+// =============================================================================
+// Painel do admin (RN-18 a RN-21)
+// =============================================================================
+const ADMIN = '00000000-0000-0000-0000-0000000000ad'
+await db.exec(`insert into auth.users (id) values ('${ADMIN}'); insert into public.staff (user_id) values ('${ADMIN}')`)
+const day = classes.find((c) => c.session_id === future[4].session_id).class_date
+const isoDay = new Date(day).toISOString().slice(0, 10)
+
+// Aluno (sessão anônima) não é admin
+await as(A)
+await expectError('aluno não acessa o painel', `select * from public.admin_list_sessions('${isoDay}', '${isoDay}')`, 'NOT_ADMIN')
+check('is_admin() falso para aluno', (await db.query('select public.is_admin() as v')).rows[0].v === false)
+
+// Reserva de A numa aula para aparecer na chamada
+const rollSession = future[4].session_id
+const bookingA = (await db.query(`select public.book_class('${rollSession}') as id`)).rows[0].id
+
+await as(ADMIN)
+check('is_admin() verdadeiro para admin', (await db.query('select public.is_admin() as v')).rows[0].v === true)
+const daySessions = (await db.query(`select * from public.admin_list_sessions('${isoDay}', '${isoDay}')`)).rows
+const rollBefore = daySessions.find((r) => r.session_id === rollSession)
+check('admin lista as aulas do dia', daySessions.length > 0 && rollBefore?.booked_count === 1, `(${daySessions.length})`)
+await expectError('período grande demais', `select * from public.admin_list_sessions('2026-01-01', '2026-06-01')`, 'OUT_OF_WINDOW')
+
+let roster = (await db.query(`select * from public.admin_get_roster('${rollSession}')`)).rows
+check('RN-18 chamada traz o aluno com celular', roster.length === 1 && roster[0].full_name === 'Matheus L. Leander' && roster[0].phone === '11987654321')
+
+// RN-20: avulso entra na chamada e conta na ocupação
+await expectError('avulso sem nome', `select public.admin_add_walk_in('${rollSession}', 'Ca', null, 'avulso', true)`, 'INVALID_NAME')
+await expectError('avulso com telefone inválido', `select public.admin_add_walk_in('${rollSession}', 'Carlos Henrique', '123', 'avulso', true)`, 'INVALID_PHONE')
+const walkIn = (await db.query(`select public.admin_add_walk_in('${rollSession}', 'Carlos  Henrique', '(31) 99999-9999', 'experimental', true) as id`)).rows[0].id
+const occ = async () => (await db.query(`select booked_count from public.class_sessions where id='${rollSession}'`)).rows[0].booked_count
+check('RN-20 avulso conta na ocupação', (await occ()) === 2)
+roster = (await db.query(`select * from public.admin_get_roster('${rollSession}')`)).rows
+const w = roster.find((r) => r.kind === 'walk_in')
+check('avulso normalizado e presente', w?.full_name === 'Carlos Henrique' && w?.phone === '31999999999' && w?.present === true && w?.walk_in_type === 'experimental')
+
+// RN-21: acima da capacidade
+await db.exec(`update public.class_sessions set capacity = 2 where id = '${rollSession}'`)
+await db.query(`select public.admin_add_walk_in('${rollSession}', 'Pessoa Extra', null, 'avulso', false)`)
+check('RN-21 admin passa da capacidade', (await occ()) === 3)
+await as(B)
+await expectError('aluno não reserva aula lotada pelo admin', `select public.book_class('${rollSession}')`, 'CLASS_FULL')
+
+// RN-19: chamada
+await as(ADMIN)
+await db.query(`select public.admin_save_attendance('${rollSession}', array['${bookingA}']::uuid[])`)
+roster = (await db.query(`select * from public.admin_get_roster('${rollSession}')`)).rows
+check('RN-19 salva presença e falta', roster.find((r) => r.entry_id === bookingA)?.present === true && roster.filter((r) => r.present).length === 1)
+const summary = (await db.query(`select * from public.admin_list_sessions('${isoDay}', '${isoDay}')`)).rows.find((r) => r.session_id === rollSession)
+check('resumo com avulsos e presenças', summary.walk_in_count === 2 && summary.present_count === 1 && summary.booked_count === 3)
+
+await db.query(`select public.admin_remove_walk_in('${walkIn}')`)
+check('remover avulso libera a vaga', (await occ()) === 2)
+await expectError('remover avulso inexistente', `select public.admin_remove_walk_in('${walkIn}')`, 'WALK_IN_NOT_FOUND')
+
+// Aluno não chama funções de escrita do admin
+await as(A)
+await expectError('aluno não marca presença', `select public.admin_save_attendance('${rollSession}', '{}')`, 'NOT_ADMIN')
+await expectError('aluno não adiciona avulso', `select public.admin_add_walk_in('${rollSession}', 'Fulano Tal', null, 'avulso', true)`, 'NOT_ADMIN')
+await db.exec('set role authenticated')
+check('RLS: aluno não lê avulsos', (await db.query('select * from public.walk_ins')).rows.length === 0)
+check('RLS: aluno não lê staff', (await db.query('select * from public.staff')).rows.length === 0)
+await db.exec('reset role')
+
 console.log(failures ? `\n${failures} FALHA(S)` : '\nTODOS OS TESTES DO BANCO PASSARAM')
 process.exit(failures ? 1 : 0)

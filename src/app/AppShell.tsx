@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from 'react'
 import { InstallAppButton } from '../features/install/InstallAppButton'
+import { AdminEntryButton } from './AdminEntryButton'
 import { BottomNav } from './BottomNav'
 import { BrandLogo } from './BrandLogo'
 import type { NavProps } from './tabs'
@@ -28,8 +29,11 @@ export function AppShell({ isDesktop, hello, title, nav, initials, contentRef, c
         <TopBar nav={nav} greeting={nav ? hello : undefined} initials={initials} />
       ) : (
         <header className="app-header">
-          {/* Linha da logo: centralizada, com "Baixar app" à direita (grade 1fr | logo | 1fr). */}
+          {/* Linha da logo (grade 1fr | logo | 1fr): "Admin" à esquerda, logo ao centro, "Baixar app" à direita. */}
           <div className="app-header-top">
+            <div className="app-header-start">
+              <AdminEntryButton />
+            </div>
             <BrandLogo height={52} className="app-header-logo" />
             <div className="app-header-action">
               <InstallAppButton />

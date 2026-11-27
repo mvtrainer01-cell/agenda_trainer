@@ -1,0 +1,67 @@
+/* =============================================================================
+   Painel do admin: estrutura, cabeçalho, login e peças comuns.
+   Portado do mock "Admin Agenda". Classes com prefixo `adm-` (no mock, sem
+   prefixo) para não colidir com as do app do aluno (.slot, .day, .chip...).
+   ============================================================================= */
+
+.adm { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--phone); }
+
+/* Duas telas empilhadas; a chamada desliza por cima (mock: .screen, #detail) */
+.adm-screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--phone); transition: transform .28s ease; }
+.adm-screen.pushed { transform: translateX(-25%); }
+.adm-detail { transform: translateX(100%); z-index: 5; }
+.adm-detail.show { transform: none; box-shadow: -10px 0 30px rgba(0, 0, 0, .15); }
+
+.adm-content { flex: 1; overflow-y: auto; padding-bottom: 30px; }
+.adm-content::-webkit-scrollbar { width: 0; }
+
+/* Cabeçalho (mock: header, .pill-admin) */
+.adm-header { background: var(--ink); color: #fff; padding: calc(var(--safe-top) + 16px) 20px 16px; flex-shrink: 0; }
+.adm-header-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.adm-hello { font-size: 13px; opacity: .7; }
+.adm-header h1 { font-size: 22px; font-weight: 800; margin-top: 2px; }
+.adm-header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.adm-pill { background: var(--brand); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; letter-spacing: .5px; }
+.adm-signout { background: #ffffff17; border: 0; color: #fff; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.adm-signout:disabled { opacity: .5; }
+
+/* Botões (mock: .btn) */
+.adm-btn { border: 0; border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; white-space: nowrap; }
+.adm-btn.ghost { background: #eef0ee; color: var(--ink); }
+.adm-btn.primary { background: var(--brand); color: #fff; }
+.adm-btn.block { width: 100%; padding: 14px; font-size: 15px; }
+.adm-btn:disabled { cursor: default; opacity: .5; }
+.adm-btn[aria-busy='true'] { opacity: .6; }
+
+.adm-section-title { padding: 14px 20px 8px; font-size: 13px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+.adm-list { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+.adm-empty { text-align: center; color: var(--muted); padding: 40px 30px; font-size: 14px; }
+.adm-empty div { font-size: 40px; margin-bottom: 8px; }
+.is-brand { color: var(--brand); }
+
+/* Barra de ocupação/presença (mock: .bar) */
+.adm-bar { height: 5px; background: #e8ece8; border-radius: 9px; margin-top: 7px; overflow: hidden; }
+.adm-bar span { display: block; height: 100%; background: var(--c); border-radius: 9px; }
+
+/* Login (não existe no mock: mesma linguagem visual do painel) */
+.adm-login { padding: 24px 16px; display: flex; flex-direction: column; }
+.adm-login-intro { font-size: 14px; color: var(--muted); line-height: 1.5; margin-bottom: 6px; }
+.adm-label { display: block; font-size: 12px; font-weight: 700; color: #2b2f2b; margin: 12px 0 6px; }
+/* 16px: abaixo disso o Safari do iPhone dá zoom ao focar */
+.adm-input { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 16px; font-family: inherit; background: #f4f6f4; outline: none; color: var(--ink); }
+.adm-input:focus { border-color: var(--brand); background: #fff; }
+.adm-error { margin-top: 14px; font-size: 13px; color: var(--ink); background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 10px 12px; }
+.adm-login .adm-btn.primary { margin-top: 18px; }
+.adm-login .adm-btn.ghost { margin-top: 10px; }
+.adm-demo { margin-top: 18px; font-size: 12px; line-height: 1.5; color: var(--brand-dark); background: var(--tint); border: 1px solid var(--tint-line); border-radius: 12px; padding: 10px 12px; }
+.adm-demo code { font-family: inherit; font-weight: 700; }
+
+/* Computador: mesmas telas, conteúdo centralizado */
+@media (min-width: 900px) {
+  .adm-inner { max-width: 760px; margin: 0 auto; }
+  .adm-header { padding: 20px 24px; }
+  .adm-login { padding: 32px 0; max-width: 420px; }
+  .adm-section-title { padding: 18px 4px 10px; }
+  .adm-list { padding: 0; }
+  .adm-btn:not(:disabled):hover { filter: brightness(1.1); }
+}

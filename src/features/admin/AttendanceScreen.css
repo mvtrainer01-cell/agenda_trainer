@@ -1,0 +1,54 @@
+/* Lista de chamada (mock: .dhead, .progress, .tabs, .person, .footer). */
+
+.adm-dhead { background: var(--ink); color: #fff; padding: calc(var(--safe-top) + 12px) 16px 18px; flex-shrink: 0; }
+.adm-back { background: #ffffff17; border: 0; color: #fff; border-radius: 10px; padding: 7px 12px; font-weight: 600; font-size: 13px; cursor: pointer; font-family: inherit; margin-bottom: 12px; }
+.adm-dtag { display: inline-block; background: var(--c); border: 1px solid #ffffff40; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: .5px; }
+.adm-dhead h2 { font-size: 22px; margin: 8px 0 2px; }
+.adm-dmeta { font-size: 13px; opacity: .75; }
+
+.adm-progress { background: #fff; margin: -1px 0 0; padding: 14px 16px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+.adm-progress-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; gap: 8px; }
+.adm-progress-row b { font-size: 22px; }
+.adm-progress-row small { color: var(--muted); font-size: 13px; }
+.adm-progress-row .adm-over { font-size: 13px; color: var(--ink); }
+.adm-bar.big { height: 8px; margin: 0; }
+.adm-bar.big span { background: var(--brand); }
+
+.adm-tools { display: flex; gap: 8px; margin-top: 12px; }
+/* 16px no celular evita o zoom do iPhone ao focar; o mock usa 14px */
+.adm-search { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 16px; font-family: inherit; background: #f4f6f4; outline: none; color: var(--ink); }
+.adm-search:focus { border-color: var(--brand); background: #fff; }
+
+.adm-tabs { display: flex; gap: 6px; padding: 12px 16px 4px; }
+.adm-tabs button { flex: 1; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; color: var(--muted); }
+.adm-tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.adm-people { padding-top: 10px; }
+
+.adm-add-btn { width: 100%; border: 2px dashed var(--brand); background: var(--tint); color: var(--brand-dark); border-radius: 16px; padding: 13px; font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.adm-add-btn span { width: 24px; height: 24px; border-radius: 50%; background: var(--brand); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; line-height: 1; }
+
+.adm-person { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; transition: background .15s, border-color .15s; }
+.adm-person.here { background: var(--tint); border-color: var(--brand); }
+.adm-person:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.adm-av { width: 42px; height: 42px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.adm-pinfo { flex: 1; min-width: 0; }
+.adm-pname { font-weight: 700; font-size: 15px; }
+.adm-pmeta { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.adm-ptag { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--ink); color: var(--brand-2); margin-left: 6px; vertical-align: middle; text-transform: uppercase; letter-spacing: .3px; }
+.adm-del { background: none; border: 0; color: #9ca3af; font-size: 16px; cursor: pointer; padding: 6px; border-radius: 8px; }
+.adm-del:hover { background: var(--ink); color: #fff; }
+.adm-check { width: 30px; height: 30px; border-radius: 10px; border: 2px solid #cfd4cf; display: flex; align-items: center; justify-content: center; font-size: 17px; color: transparent; flex-shrink: 0; transition: .15s; }
+.adm-person.here .adm-check { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+.adm-footer { padding: 12px 16px calc(26px + var(--safe-bottom)); background: #fff; border-top: 1px solid var(--line); flex-shrink: 0; }
+.adm-footer .adm-btn { width: 100%; padding: 15px; font-size: 15px; }
+
+@media (min-width: 900px) {
+  .adm-dhead { padding: 20px 24px 22px; }
+  .adm-progress { padding: 16px 24px; }
+  .adm-tabs { padding: 14px 0 4px; }
+  .adm-footer { padding: 14px 24px 20px; }
+  .adm-person:hover { border-color: #cfd4cf; }
+  .adm-person.here:hover { border-color: var(--brand); }
+}

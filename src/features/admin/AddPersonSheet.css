@@ -1,0 +1,22 @@
+/* "Adicionar pessoa" (mock: .sheet do cadastro rápido). O painel em si é o BottomSheet comum. */
+
+.adm-add h3 { font-size: 20px; }
+.adm-add-sub { color: var(--muted); font-size: 13px; margin: 2px 0 6px; }
+.adm-add-lbl { display: block; font-size: 12px; font-weight: 700; color: #2b2f2b; margin: 12px 0 6px; }
+/* 16px no celular evita o zoom do iPhone ao focar; o mock usa 15px */
+.adm-add input[type='text'],
+.adm-add input[type='tel'] { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 16px; font-family: inherit; background: #f4f6f4; outline: none; color: var(--ink); }
+.adm-add input:focus { border-color: var(--brand); background: #fff; }
+.adm-add input.err { border: 2px solid var(--ink); background: var(--tint); }
+
+.adm-types { display: flex; gap: 6px; }
+.adm-types button { flex: 1; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 9px 4px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; color: var(--muted); }
+.adm-types button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.adm-toggle { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; margin: 16px 0 4px; cursor: pointer; }
+.adm-toggle input { width: 20px; height: 20px; accent-color: var(--brand); }
+
+.adm-cap-warn { font-size: 12px; color: var(--brand-dark); background: var(--tint); border: 1px solid var(--tint-line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; line-height: 1.45; }
+
+.adm-add-actions { display: flex; gap: 10px; margin-top: 16px; }
+.adm-add-actions .adm-btn { flex: 1; padding: 14px; font-size: 14px; }

@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react'
 import { splitBookings } from '../domain/rules'
 import { AgendaScreen } from '../features/agenda/AgendaScreen'
 import { useAgendaView } from '../features/agenda/useAgendaView'
@@ -9,22 +10,42 @@ import { useMyBookings, useRealtimeAgendaSync, useStudent } from '../queries/age
 import { firstName, initials } from '../shared/format'
 import { useMediaQuery } from '../shared/hooks/useMediaQuery'
 import { useNow } from '../shared/hooks/useNow'
+import { Loading } from '../shared/ui/QueryStatus'
 import { ToastProvider } from '../shared/ui/Toast'
 import { AppShell } from './AppShell'
+import { navigate, useRoute } from './route'
 import { DESKTOP_MEDIA_QUERY, TAB_TITLES, type Tab } from './tabs'
 
+// Painel do admin carregado sob demanda: o aluno não baixa esse código.
+const AdminApp = lazy(() => import('../features/admin/AdminApp'))
+
 /**
- * Raiz visual. O aluno não faz login: a agenda abre direto, e nome e celular
- * são pedidos só na primeira reserva (ClassSheet).
+ * Raiz visual.
+ * - `/`: app do aluno, sem login (nome e celular só na primeira reserva);
+ * - `/admin`: painel do administrador, o único com login.
  */
 export function App() {
+  const route = useRoute()
   const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY)
   const now = useNow()
+  const queryClient = useQueryClient()
+
+  const exitAdmin = useCallback(() => {
+    navigate('student')
+    // O admin pode ter mudado a ocupação (pessoas sem reserva): recarrega a agenda.
+    void queryClient.invalidateQueries()
+  }, [queryClient])
 
   return (
     <div className="app">
       <ToastProvider>
-        <StudentApp now={now} isDesktop={isDesktop} />
+        {route === 'admin' ? (
+          <Suspense fallback={<Loading />}>
+            <AdminApp onExit={exitAdmin} />
+          </Suspense>
+        ) : (
+          <StudentApp now={now} isDesktop={isDesktop} />
+        )}
       </ToastProvider>
     </div>
   )

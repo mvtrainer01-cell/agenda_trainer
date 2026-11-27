@@ -2,6 +2,25 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.5.0] - 2026-11-27
+
+Painel do administrador (RN-18 a RN-21), fiel ao mock "Admin Agenda". O admin é o único usuário com login.
+
+### Adicionado
+- **Botão "Admin"** no topo do app (celular: à esquerda da logo; computador: na barra do topo), que leva a `/admin`.
+- **Login do admin** com e-mail e senha. No mock: `admin@mvtrainer.com` / `admin123`.
+- **Aulas e presenças:** semana (passada, atual e próxima) com total de reservas por dia; resumo do dia (aulas, reservas e %, presenças); filtros por modalidade; aulas com ocupação, situação (Agendada, Em andamento, Encerrada, Chamada X/Y) e avulsos.
+- **Lista de chamada:** presentes × lista, vagas livres ou "acima da capacidade", busca, marcar/desmarcar todos, abas Todos/Vieram/Faltaram, check de presença por toque e "Salvar chamada".
+- **Adicionar pessoa** que chegou sem reserva: nome, telefone opcional, tipo (avulso, experimental, aluno), "já marcar como presente" e aviso de capacidade. Pessoas adicionadas podem ser removidas.
+- Banco (nova migração `20261127000001_admin_attendance.sql`): `staff`, `is_admin()`, `bookings.attended`, `walk_ins` e funções `admin_*`, todas protegidas por `assert_admin()`. Mais 20 testes no `test:db`.
+- Domínio do admin (`domain/admin.ts`) e mock do admin, com testes.
+- `vercel.json` para abrir `/admin` direto em produção.
+
+### Alterado
+- Pessoas adicionadas pelo admin ocupam vaga também na agenda do aluno (mock e Supabase).
+- Mocks do aluno e do admin compartilham a base em `data/mock/mockStore.ts`.
+- Conversão de erros do Supabase extraída para `data/supabase/supabaseErrors.ts`.
+
 ## [0.4.0] - 2026-11-27
 
 Banco publicado no Supabase (projeto `agenda_trainer`) com a migração inicial e o seed.
