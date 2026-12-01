@@ -2,6 +2,18 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.5.2] - 2026-12-01
+
+Base de produção limpa, pronta para testes reais.
+
+### Alterado
+- Professor(a) e local vazios deixam de aparecer na tela (sem "·" solto). Nova função `joinMeta` em `src/shared/format.ts`.
+- `supabase/seed.sql`: modalidades sem nomes de professor de exemplo.
+
+### Banco (produção)
+- Migração `admin_attendance` aplicada (painel do admin).
+- Login anônimo ativado, rate limit ajustado e admin cadastrado em `staff`.
+
 ## [0.5.1] - 2026-11-30
 
 Produção ligada ao banco real (Supabase `agenda_trainer`), sem dados de teste.

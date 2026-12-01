@@ -5,10 +5,10 @@
 -- =============================================================================
 
 insert into public.modalities (id, name, color, capacity, coach, room, duration_min, sort_order) values
-  ('func', 'Funcional',  '#22c55e', 15, 'Prof. Ana',   'Sala Funcional',    50, 1),
-  ('musc', 'Musculação', '#0a0a0a', 20, 'Prof. Bruno', 'Salão de pesos',    60, 2),
-  ('hib',  'Híbrido',    '#15803d', 12, 'Prof. Carla', 'Salão + Funcional', 60, 3),
-  ('hiit', 'HIIT',       '#65a30d', 16, 'Prof. Diego', 'Sala Funcional',    45, 4)
+  ('func', 'Funcional',  '#22c55e', 15, '',            'Sala Funcional',    50, 1),
+  ('musc', 'Musculação', '#0a0a0a', 20, '',            'Salão de pesos',    60, 2),
+  ('hib',  'Híbrido',    '#15803d', 12, '',            'Salão + Funcional', 60, 3),
+  ('hiit', 'HIIT',       '#65a30d', 16, '',            'Sala Funcional',    45, 4)
 on conflict (id) do update set
   name = excluded.name,
   color = excluded.color,

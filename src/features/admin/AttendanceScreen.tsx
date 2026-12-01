@@ -14,7 +14,7 @@ import { formatPhone } from '../../domain/identity'
 import { errorMessage, MESSAGES } from '../../domain/messages'
 import { useRemoveWalkIn, useRoster, useSaveAttendance } from '../../queries/adminQueries'
 import { useModalityLookup } from '../../queries/useModalityLookup'
-import { initials } from '../../shared/format'
+import { initials, joinMeta } from '../../shared/format'
 import { accentStyle } from '../../shared/ui/accent'
 import { LoadError, Loading } from '../../shared/ui/QueryStatus'
 import { useToast } from '../../shared/ui/toastContext'
@@ -126,7 +126,7 @@ export function AttendanceScreen({ session, now, onBack }: AttendanceScreenProps
             {formatLongDate(parseIsoDate(session.date))} · {session.time}
           </h2>
           <div className="adm-dmeta">
-            {session.time} – {computeEndTime(session.time, session.durationMin)} · {session.coach} · {session.room}
+            {joinMeta(`${session.time} – ${computeEndTime(session.time, session.durationMin)}`, session.coach, session.room)}
           </div>
         </div>
       </div>

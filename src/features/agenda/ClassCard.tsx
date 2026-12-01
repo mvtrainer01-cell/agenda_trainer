@@ -1,5 +1,6 @@
 import { getClassStatus, isLowSeats, occupancyPercent, seatsLeft } from '../../domain/rules'
 import type { ClassSession, ClassStatus, Modality } from '../../domain/types'
+import { joinMeta } from '../../shared/format'
 import { accentStyle } from '../../shared/ui/accent'
 import './ClassCard.css'
 
@@ -24,7 +25,7 @@ export function ClassCard({ session, modality, now, onOpen }: ClassCardProps) {
       <div className="info">
         <div className="tag">{modality.name}</div>
         <div className="meta">
-          {session.coach} · {session.room}
+          {joinMeta(session.coach, session.room)}
         </div>
         <div className="meta seats">
           {left > 0 ? (
