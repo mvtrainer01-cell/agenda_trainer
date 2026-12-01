@@ -5,7 +5,6 @@ import { occupancyPercent } from '../../domain/rules'
 import type { IsoDate, ModalityId } from '../../domain/types'
 import { useAdminSessions } from '../../queries/adminQueries'
 import { useModalityLookup } from '../../queries/useModalityLookup'
-import { joinMeta } from '../../shared/format'
 import { accentStyle } from '../../shared/ui/accent'
 import { LoadError, Loading } from '../../shared/ui/QueryStatus'
 import './AdminHome.css'
@@ -175,7 +174,7 @@ function SessionCard({ session, progress, modalityName, color, onOpen }: Session
       <div className="adm-info">
         <div className="adm-tag">{modalityName}</div>
         <div className="adm-meta">
-          {joinMeta(session.coach, session.room)}
+          {session.room}
         </div>
         <div className="adm-bar">
           <span style={{ width: `${fill}%` }} />

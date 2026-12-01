@@ -4,7 +4,6 @@ import { splitBookings } from '../../domain/rules'
 import type { Booking, Modality } from '../../domain/types'
 import { useMyBookings } from '../../queries/agendaQueries'
 import { useModalityLookup } from '../../queries/useModalityLookup'
-import { joinMeta } from '../../shared/format'
 import { accentStyle } from '../../shared/ui/accent'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { LoadError, Loading } from '../../shared/ui/QueryStatus'
@@ -96,12 +95,12 @@ function BookingCard({ booking, modality, color, isPast = false, children }: Boo
         <div className="name">{modality.name}</div>
         {isPast ? (
           <div className="meta">
-            {joinMeta(session.time, session.coach)}
+            {session.time}
           </div>
         ) : (
           <>
             <div className="meta">
-              {joinMeta(`${session.time} – ${computeEndTime(session.time, session.durationMin)}`, session.coach)}
+              {session.time} – {computeEndTime(session.time, session.durationMin)}
             </div>
             {session.room.trim() && <div className="meta">{session.room}</div>}
           </>

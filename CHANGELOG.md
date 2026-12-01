@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.5.3] - 2026-12-01
+
+### Removido
+- Nome do professor(a) não aparece mais em nenhuma tela (agenda, reserva, minhas aulas e painel do admin). O campo continua no banco, sem uso na interface.
+
 ## [0.5.2] - 2026-12-01
 
 Base de produção limpa, pronta para testes reais.

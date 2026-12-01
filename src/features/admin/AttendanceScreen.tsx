@@ -126,7 +126,7 @@ export function AttendanceScreen({ session, now, onBack }: AttendanceScreenProps
             {formatLongDate(parseIsoDate(session.date))} · {session.time}
           </h2>
           <div className="adm-dmeta">
-            {joinMeta(`${session.time} – ${computeEndTime(session.time, session.durationMin)}`, session.coach, session.room)}
+            {joinMeta(`${session.time} – ${computeEndTime(session.time, session.durationMin)}`, session.room)}
           </div>
         </div>
       </div>

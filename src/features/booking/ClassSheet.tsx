@@ -56,7 +56,6 @@ function SheetContent({ session, now, onClose }: { session: ClassSession; now: D
       <div className="rows">
         <Row label="Data" value={formatLongDate(date)} />
         <Row label="Horário" value={`${session.time} – ${computeEndTime(session.time, session.durationMin)}`} />
-        {session.coach.trim() && <Row label="Professor(a)" value={session.coach} />}
         {session.room.trim() && <Row label="Local" value={session.room} />}
         <Row label="Vagas" value={`${seatsLeft(session)} de ${session.capacity}`} />
       </div>
