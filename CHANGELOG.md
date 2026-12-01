@@ -2,6 +2,16 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.5.1] - 2026-11-30
+
+Produção ligada ao banco real (Supabase `agenda_trainer`), sem dados de teste.
+
+### Corrigido
+- O deploy de produção anterior foi gerado antes de as variáveis do Supabase existirem na Vercel e por isso rodava em modo `mock`. Novo deploy com `VITE_DATA_SOURCE=supabase`.
+
+### Documentação
+- `docs/SUPABASE.md`: checklist de produção, ref do projeto oficial e a migração de retenção, que faltava na lista de migrações.
+
 ## [0.5.0] - 2026-11-27
 
 Painel do administrador (RN-18 a RN-21), fiel ao mock "Admin Agenda". O admin é o único usuário com login.

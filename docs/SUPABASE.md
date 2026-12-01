@@ -1,6 +1,22 @@
 # Supabase: configuração e deploy
 
-O app já está pronto para o Supabase. Falta criar o projeto e apontar as variáveis de ambiente.
+Projeto de produção: **`agenda_trainer`** (ref `ivtvkjencpxdavyugrtu`). É o único banco do MV Agenda. Antes de qualquer mudança, confira que o ref na URL do painel é este.
+
+## Checklist de produção
+
+Para o link publicado funcionar de verdade (sem dados de teste):
+
+| # | Onde | O que | Como conferir |
+| --- | --- | --- | --- |
+| 1 | Supabase → Authentication → Sign In / Providers | Ativar **Allow anonymous sign-ins** | `GET /auth/v1/settings` devolve `"anonymous_users": true` |
+| 2 | Supabase → Authentication → Rate Limits | Sessões anônimas por IP: ~100/hora (todos no Wi-Fi da academia) | Painel |
+| 3 | Supabase → Authentication → Users | Criar o admin (e-mail + senha forte, *Auto Confirm User*) | Painel |
+| 4 | Supabase → SQL Editor | Aplicar `20261127000001_admin_attendance.sql` e inserir o admin em `staff` (passo 3.2) | `select * from supabase_migrations.schema_migrations` lista as 3 versões |
+| 5 | Vercel → Settings → Environment Variables (Production) | `VITE_DATA_SOURCE=supabase`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | `vercel env pull --environment=production` |
+| 6 | Vercel | Novo deploy **depois** de mudar variáveis (o Vite grava os valores no build) | O JavaScript publicado contém `ivtvkjencpxdavyugrtu` |
+| 7 | App publicado | Reservar uma aula, cancelar, entrar no `/admin` e abrir a chamada | Reserva aparece em `admin_bookings` |
+
+Pendente antes de divulgar amplamente: captcha nas sessões anônimas (passo 3, item 2).
 
 ## 1. Criar o projeto
 
@@ -13,7 +29,8 @@ O app já está pronto para o Supabase. Falta criar o projeto e apontar as vari�
 1. Abra **SQL Editor**.
 2. Cole e rode, **nesta ordem**, o conteúdo de:
    1. [`supabase/migrations/20261126000000_init_agenda.sql`](../supabase/migrations/20261126000000_init_agenda.sql) (app do aluno);
-   2. [`supabase/migrations/20261127000001_admin_attendance.sql`](../supabase/migrations/20261127000001_admin_attendance.sql) (painel do admin).
+   2. [`supabase/migrations/20261127000000_retention_admin_view.sql`](../supabase/migrations/20261127000000_retention_admin_view.sql) (retenção de 2 meses e visão `admin_bookings`);
+   3. [`supabase/migrations/20261127000001_admin_attendance.sql`](../supabase/migrations/20261127000001_admin_attendance.sql) (painel do admin).
 3. Cole e rode [`supabase/seed.sql`](../supabase/seed.sql). Ajuste antes para a grade real da academia (RN-04).
 
 **Opção B: Supabase CLI (recomendada quando o projeto crescer)**
