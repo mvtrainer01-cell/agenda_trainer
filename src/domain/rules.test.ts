@@ -31,6 +31,9 @@ function session(overrides: Partial<ClassSession> = {}): ClassSession {
     room: 'Sala Funcional',
     takenSeats: 5,
     myBookingId: null,
+    cancelled: false,
+    cancelReason: null,
+    myWaitlistPosition: null,
     ...overrides,
   }
 }
@@ -120,6 +123,8 @@ describe('Minhas aulas', () => {
       id,
       createdAt: NOW,
       session: session({ id, date, time }),
+      status: 'booked',
+      cancelReason: null,
     })
     const { upcoming, past } = splitBookings(
       [make('c', '2026-11-27', '07:00'), make('a', '2026-11-25', '07:00'), make('b', '2026-11-26', '17:00')],

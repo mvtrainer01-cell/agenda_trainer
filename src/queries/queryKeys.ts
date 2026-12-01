@@ -4,4 +4,5 @@ export const queryKeys = {
   modalities: ['modalities'] as const,
   classes: ['classes'] as const,
   myBookings: ['my-bookings'] as const,
+  settings: ['settings'] as const,
 }

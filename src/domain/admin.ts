@@ -25,6 +25,15 @@ export interface AdminSession extends ClassInfo {
   bookedCount: number
   walkInCount: number
   presentCount: number
+  /** Pessoas na fila de espera. */
+  waitlistCount: number
+  coachId: string | null
+  locationId: string | null
+  /** Cancelada pela academia (feriado ou imprevisto). */
+  cancelled: boolean
+  cancelReason: string | null
+  /** Aula criada fora da grade. */
+  isExtra: boolean
 }
 
 export const WALK_IN_TYPES = ['avulso', 'experimental', 'aluno'] as const

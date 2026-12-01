@@ -18,6 +18,29 @@ export const BOOKING_ERROR_CODES = [
   'INVALID_CREDENTIALS',
   'NOT_ADMIN',
   'WALK_IN_NOT_FOUND',
+  // Regras configuráveis, fila e exceções (migração admin_management)
+  'CLASS_CANCELLED',
+  'STUDENT_BLOCKED',
+  'STUDENT_PENALIZED',
+  'DAILY_LIMIT_REACHED',
+  'WAITLIST_DISABLED',
+  'CLASS_NOT_FULL',
+  // Gestão pelo admin
+  'INVALID_EMAIL',
+  'EMAIL_IN_USE',
+  'INVALID_CODE',
+  'WEAK_PASSWORD',
+  'CANNOT_CHANGE_SELF',
+  'LAST_ADMIN',
+  'NOT_FOUND',
+  'DUPLICATE_NAME',
+  'DUPLICATE_SLOT',
+  'DAY_CLOSED',
+  'MODALITY_NOT_FOUND',
+  'STUDENT_NOT_FOUND',
+  'INVALID_VALUE',
+  'INVALID_REASON',
+  'NOT_SUPPORTED',
 ] as const
 
 export type BookingErrorCode = (typeof BOOKING_ERROR_CODES)[number] | 'UNKNOWN'

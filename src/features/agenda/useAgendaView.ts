@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { toIsoDate } from '../../domain/dates'
-import { BOOKING_POLICY } from '../../domain/policy'
+import { SETTINGS_RANGES } from '../../domain/management'
 import type { IsoDate, ModalityId } from '../../domain/types'
 
 export type ModalityFilter = ModalityId | 'all'
@@ -27,7 +27,8 @@ export function useAgendaView() {
   const changeWeek = useCallback(
     (delta: number) =>
       setState((s) => ({
-        weekOffset: Math.min(BOOKING_POLICY.visibleWeeks - 1, Math.max(0, s.weekOffset + delta)),
+        // O limite real vem das regras do admin (WeekSelector desabilita o botão); aqui só o teto absoluto.
+        weekOffset: Math.min(SETTINGS_RANGES.bookingWindowWeeks.max - 1, Math.max(0, s.weekOffset + delta)),
         selectedDate: null,
         filter: 'all',
       })),

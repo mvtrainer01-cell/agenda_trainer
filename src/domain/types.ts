@@ -39,6 +39,11 @@ export interface ClassSession extends ClassInfo {
   takenSeats: number
   /** Id da reserva do aluno nesta aula, ou `null` se ele não reservou. */
   myBookingId: string | null
+  /** Aula cancelada pela academia (feriado, imprevisto). */
+  cancelled: boolean
+  cancelReason: string | null
+  /** Posição do aluno na fila de espera (1 = próximo), ou `null`. */
+  myWaitlistPosition: number | null
 }
 
 /** Reserva do aluno em uma única aula (RN-05: sem recorrência). */
@@ -46,6 +51,9 @@ export interface Booking {
   id: string
   createdAt: Date
   session: ClassInfo
+  /** `cancelled` só aparece quando a ACADEMIA cancelou (o aluno precisa ver o aviso). */
+  status: 'booked' | 'cancelled'
+  cancelReason: string | null
 }
 
 /**
@@ -62,4 +70,4 @@ export interface Student {
 }
 
 /** Estado do botão da aula na agenda. */
-export type ClassStatus = 'booked' | 'closed' | 'full' | 'available'
+export type ClassStatus = 'booked' | 'cancelled' | 'closed' | 'waiting' | 'full' | 'available'

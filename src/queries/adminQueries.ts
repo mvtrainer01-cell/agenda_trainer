@@ -32,6 +32,16 @@ export function useAdminSignIn() {
   })
 }
 
+/** Primeiro acesso (código de convite) ou nova senha (código de nova senha); já entra. */
+export function useRedeemAccessCode() {
+  const { admin } = useAdminServices()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ email, code, password }: { email: string; code: string; password: string }) => admin.redeemAccessCode(email, code, password),
+    onSuccess: (user) => queryClient.setQueryData(adminKeys.me, user),
+  })
+}
+
 export function useAdminSignOut() {
   const { admin } = useAdminServices()
   const queryClient = useQueryClient()

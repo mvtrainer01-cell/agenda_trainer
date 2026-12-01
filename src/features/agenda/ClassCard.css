@@ -27,3 +27,7 @@
 @media (min-width: 900px) {
   .slot { padding: 16px 16px 16px 18px; }
 }
+
+/* Aula cancelada pela academia (feriado, imprevisto). */
+.slot.is-cancelled { opacity: .7; }
+.slot .cancelled-reason { color: #b91c1c; font-weight: 600; }

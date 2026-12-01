@@ -6,6 +6,7 @@
  * gerados com `npx supabase gen types typescript` (ver docs/SUPABASE.md).
  */
 import type { AdminSession, RosterEntry, WalkInType } from '../../domain/admin'
+import type { PublicSettings } from '../../domain/policy'
 import type { Booking, ClassInfo, ClassSession, Modality, Student } from '../../domain/types'
 
 export interface ModalityRow {
@@ -39,12 +40,36 @@ interface ClassInfoRow {
 export interface ClassSessionRow extends ClassInfoRow {
   booked_count: number
   my_booking_id: string | null
+  cancelled: boolean
+  cancel_reason: string | null
+  my_waitlist_position: number | null
 }
 
 export interface MyBookingRow extends ClassInfoRow {
   booking_id: string
   booked_at: string
+  status: 'booked' | 'cancelled'
+  cancel_reason: string | null
 }
+
+/** `get_public_settings` (jsonb). */
+export interface PublicSettingsRow {
+  cancel_deadline_hours: number
+  booking_window_weeks: number
+  booking_cutoff_minutes: number
+  show_coach: boolean
+  waitlist_enabled: boolean
+  announcement: string | null
+}
+
+export const toPublicSettings = (row: PublicSettingsRow): PublicSettings => ({
+  cancelDeadlineHours: row.cancel_deadline_hours,
+  bookingWindowWeeks: row.booking_window_weeks,
+  bookingCutoffMinutes: row.booking_cutoff_minutes,
+  showCoach: row.show_coach,
+  waitlistEnabled: row.waitlist_enabled,
+  announcement: row.announcement,
+})
 
 export const toModality = (row: ModalityRow): Modality => ({
   id: row.id,
@@ -79,12 +104,17 @@ export const toClassSession = (row: ClassSessionRow): ClassSession => ({
   ...toClassInfo(row),
   takenSeats: row.booked_count,
   myBookingId: row.my_booking_id,
+  cancelled: row.cancelled,
+  cancelReason: row.cancel_reason,
+  myWaitlistPosition: row.my_waitlist_position,
 })
 
 export const toBooking = (row: MyBookingRow): Booking => ({
   id: row.booking_id,
   createdAt: new Date(row.booked_at),
   session: toClassInfo(row),
+  status: row.status,
+  cancelReason: row.cancel_reason,
 })
 
 // ---------------------------------------------------------------------------
@@ -95,6 +125,12 @@ export interface AdminSessionRow extends ClassInfoRow {
   booked_count: number
   walk_in_count: number
   present_count: number
+  waitlist_count: number
+  coach_id: string | null
+  location_id: string | null
+  cancelled: boolean
+  cancel_reason: string | null
+  is_extra: boolean
 }
 
 export interface RosterRow {
@@ -113,6 +149,12 @@ export const toAdminSession = (row: AdminSessionRow): AdminSession => ({
   bookedCount: row.booked_count,
   walkInCount: row.walk_in_count,
   presentCount: row.present_count,
+  waitlistCount: row.waitlist_count,
+  coachId: row.coach_id,
+  locationId: row.location_id,
+  cancelled: row.cancelled,
+  cancelReason: row.cancel_reason,
+  isExtra: row.is_extra,
 })
 
 export const toRosterEntry = (row: RosterRow): RosterEntry => ({

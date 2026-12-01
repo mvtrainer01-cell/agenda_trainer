@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { formatLongDate, parseIsoDate, startOfDay, weekDays } from '../../domain/dates'
 import { hasStarted, seatsLeft } from '../../domain/rules'
 import type { IsoDate, Modality } from '../../domain/types'
-import { useClasses, useMyBookings } from '../../queries/agendaQueries'
+import { useBookingSettings, useClasses, useMyBookings } from '../../queries/agendaQueries'
 import { useModalityLookup } from '../../queries/useModalityLookup'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { LoadError, Loading } from '../../shared/ui/QueryStatus'
@@ -25,21 +25,21 @@ export function AgendaScreen({ now, view, onSelectDay, onSelectFilter, onChangeW
   const classesQuery = useClasses()
   const { data: bookings } = useMyBookings()
   const getModality = useModalityLookup()
+  const settings = useBookingSettings()
 
   const today = startOfDay(now)
   const days = weekDays(today, view.weekOffset)
   const selectedDate = view.selectedDate ?? defaultSelectedDay(days, today)
   const selectedDay = parseIsoDate(selectedDate)
-  const isSaturday = selectedDay.getDay() === 6
 
-  const bookedDates = useMemo(() => new Set((bookings ?? []).map((b) => b.session.date)), [bookings])
+  const bookedDates = useMemo(() => new Set((bookings ?? []).filter((b) => b.status === 'booked').map((b) => b.session.date)), [bookings])
 
   const dayClasses = useMemo(
     () => (classesQuery.data ?? []).filter((c) => c.date === selectedDate),
     [classesQuery.data, selectedDate],
   )
 
-  // Filtros: só as modalidades que têm aula no dia (no sábado, só HIIT).
+  // Filtros: só as modalidades que têm aula no dia.
   const dayModalities = useMemo(() => {
     const unique = new Map<string, Modality>()
     for (const c of dayClasses) unique.set(c.modalityId, getModality(c.modalityId))
@@ -47,16 +47,22 @@ export function AgendaScreen({ now, view, onSelectDay, onSelectFilter, onChangeW
   }, [dayClasses, getModality])
 
   const visibleClasses = view.filter === 'all' ? dayClasses : dayClasses.filter((c) => c.modalityId === view.filter)
-  const withSeatsCount = visibleClasses.filter((c) => !hasStarted(c.startsAt, now) && seatsLeft(c) > 0).length
+  const withSeatsCount = visibleClasses.filter((c) => !c.cancelled && !hasStarted(c.startsAt, now) && seatsLeft(c) > 0).length
 
   return (
     <>
+      {settings.announcement && (
+        <div className="announce" role="status">
+          📢 {settings.announcement}
+        </div>
+      )}
       <WeekSelector
         days={days}
         today={today}
         weekOffset={view.weekOffset}
         selectedDate={selectedDate}
         bookedDates={bookedDates}
+        visibleWeeks={settings.bookingWindowWeeks}
         onSelectDay={onSelectDay}
         onChangeWeek={onChangeWeek}
       />
@@ -82,11 +88,6 @@ export function AgendaScreen({ now, view, onSelectDay, onSelectFilter, onChangeW
         )}
       </div>
 
-      {isSaturday && (
-        <div className="notice">
-          ⚡ Aos sábados a grade é exclusiva de <b>HIIT</b>.
-        </div>
-      )}
       <div className="notice">
         ℹ️ Cada reserva vale <b>só para a aula escolhida</b>. Para a mesma aula na semana seguinte, é preciso reservar de novo.
       </div>

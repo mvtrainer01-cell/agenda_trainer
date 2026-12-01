@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin Gestão</title>
+<!--
+  Mockup (proposta) das telas de gestão do administrador.
+  Mesma linguagem visual do painel atual (src/features/admin, src/styles/tokens.css).
+  Estático: dados fictícios, nada é salvo. Levantamento completo em docs/ADMIN-GESTAO.md.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000; --phone: #f4f5f4; --card: #fff; --ink: #0a0a0a; --muted: #6b6f6b; --line: #e4e7e4;
+    --brand: #16a34a; --brand-2: #22c55e; --brand-dark: #14532d; --tint: #f0fdf4; --tint-2: #dcfce7; --tint-line: #bbf7d0;
+    --func: #22c55e; --musc: #0a0a0a; --hib: #15803d; --hiit: #65a30d; --danger: #dc2626;
+    --font: Inter, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: var(--font); background: var(--bg); color: var(--ink); display: flex; justify-content: center; -webkit-font-smoothing: antialiased; }
+  button { font-family: inherit; color: inherit; }
+
+  .app { width: 100%; max-width: 480px; height: 100dvh; background: var(--phone); display: flex; flex-direction: column; position: relative; overflow: hidden; }
+  @media (min-width: 600px) { body { padding: 24px 0; } .app { height: calc(100dvh - 48px); border-radius: 28px; } }
+
+  /* Cabeçalho (igual ao painel atual) */
+  .hdr { background: var(--ink); color: #fff; padding: 16px 20px; flex-shrink: 0; }
+  .hdr-top { display: flex; align-items: center; gap: 10px; }
+  .hdr-back { background: #ffffff17; border: 0; color: #fff; width: 32px; height: 32px; border-radius: 10px; font-size: 16px; cursor: pointer; flex-shrink: 0; }
+  .hdr-txt { flex: 1; min-width: 0; }
+  .hdr small { font-size: 13px; opacity: .7; display: block; }
+  .hdr h1 { font-size: 22px; font-weight: 800; margin-top: 2px; }
+  .pill { background: var(--brand); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; letter-spacing: .5px; }
+
+  .content { flex: 1; overflow-y: auto; padding-bottom: 24px; }
+  .content::-webkit-scrollbar { width: 0; }
+  .screen { display: none; }
+  .screen.on { display: block; }
+
+  .note { margin: 14px 16px 0; font-size: 12px; line-height: 1.5; color: var(--brand-dark); background: var(--tint); border: 1px solid var(--tint-line); border-radius: 12px; padding: 10px 12px; }
+  .sec { padding: 16px 20px 8px; font-size: 13px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .list { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+
+  /* Hub de gestão */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 8px; min-height: 104px; }
+  .tile:active { transform: scale(.98); }
+  .tile .ic { width: 36px; height: 36px; border-radius: 11px; background: var(--tint-2); color: var(--brand-dark); display: grid; place-items: center; font-size: 18px; }
+  .tile b { font-size: 15px; }
+  .tile small { font-size: 12px; color: var(--muted); line-height: 1.35; }
+  .tile.p1 .ic { background: var(--ink); color: var(--brand-2); }
+  .tag-p { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: #eef0ee; color: var(--muted); align-self: flex-start; }
+  .tile.p1 .tag-p { background: var(--brand); color: #fff; }
+
+  /* Linhas de lista */
+  .row { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; width: 100%; position: relative; overflow: hidden; }
+  .row.bar::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
+  .av { width: 40px; height: 40px; border-radius: 50%; background: var(--tint-2); color: var(--brand-dark); display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
+  .av.dark { background: var(--ink); color: var(--brand-2); }
+  .row .main { flex: 1; min-width: 0; }
+  .row .main b { font-size: 15px; display: block; }
+  .row .main small { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+  .badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .badge.admin { background: var(--ink); color: var(--brand-2); }
+  .badge.prof { background: var(--tint-2); color: var(--brand-dark); }
+  .badge.off { background: #eef0ee; color: var(--muted); }
+  .badge.red { background: #fef2f2; color: var(--danger); }
+  .chev { color: #c0c4cc; font-size: 20px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+  .time { width: 54px; text-align: center; flex-shrink: 0; }
+  .time b { font-size: 17px; display: block; }
+  .time small { font-size: 11px; color: var(--muted); }
+  .muted-row { opacity: .55; }
+
+  /* Botões */
+  .btn { border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .btn.primary { background: var(--brand); color: #fff; }
+  .btn.ghost { background: #eef0ee; color: var(--ink); }
+  .btn.danger { background: #fef2f2; color: var(--danger); }
+  .btn.block { width: 100%; padding: 14px; font-size: 15px; }
+  .btn.sm { padding: 6px 12px; font-size: 12px; border-radius: 999px; }
+
+  /* Dias da semana (grade) */
+  .days { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; background: var(--ink); padding: 0 12px 16px; border-radius: 0 0 24px 24px; }
+  .day { background: #ffffff10; border: 0; color: #fff; border-radius: 14px; padding: 10px 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .day small { font-size: 11px; opacity: .7; text-transform: uppercase; }
+  .day b { font-size: 15px; }
+  .day.sel { background: var(--brand); }
+
+  /* Regras */
+  .set { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .set b { font-size: 14px; display: block; }
+  .set small { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; line-height: 1.35; }
+  .stepper { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .stepper button { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line); background: #f4f6f4; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .stepper span { font-weight: 800; font-size: 14px; min-width: 44px; text-align: center; }
+  .switch { width: 44px; height: 26px; border-radius: 999px; background: #d4d8d4; border: 0; position: relative; cursor: pointer; flex-shrink: 0; transition: background .2s; }
+  .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px #0003; }
+  .switch.on { background: var(--brand); }
+  .switch.on::after { transform: translateX(18px); }
+
+  /* Relatórios */
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 16px 16px 4px; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+  .kpi b { font-size: 20px; display: block; }
+  .kpi small { font-size: 11px; color: var(--muted); }
+  .hbar { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+  .hbar-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+  .hbar-top span { color: var(--muted); font-weight: 500; }
+  .track { height: 6px; background: #e8ece8; border-radius: 9px; margin-top: 8px; overflow: hidden; }
+  .track i { display: block; height: 100%; background: var(--c); border-radius: 9px; }
+
+  /* Busca */
+  .search { margin: 14px 16px 0; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; color: var(--muted); font-size: 14px; }
+
+  /* Navegação inferior */
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border-top: 1px solid var(--line); flex-shrink: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .tab { background: none; border: 0; padding: 10px 0 12px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .tab span { font-size: 19px; filter: grayscale(1); opacity: .6; }
+  .tab.on { color: var(--brand); }
+  .tab.on span { filter: none; opacity: 1; }
+
+  /* Painel inferior (bottom sheet) */
+  .scrim { position: absolute; inset: 0; background: #0007; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10; }
+  .scrim.on { opacity: 1; pointer-events: auto; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 20px 24px; transform: translateY(105%); transition: transform .25s ease; z-index: 11; max-height: 88%; overflow-y: auto; }
+  .sheet.on { transform: none; }
+  .grab { width: 40px; height: 5px; border-radius: 9px; background: #d9ddd9; margin: 0 auto 12px; }
+  .sheet h3 { font-size: 19px; font-weight: 800; }
+  .sheet .sub { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+  label { display: block; font-size: 12px; font-weight: 700; color: #2b2f2b; margin: 14px 0 6px; }
+  .inp { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 16px; font-family: inherit; background: #f4f6f4; color: var(--ink); outline: none; }
+  .inp:focus { border-color: var(--brand); background: #fff; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+  .seg button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .seg button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .seg i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .colors { display: flex; gap: 10px; }
+  .colors button { width: 32px; height: 32px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+  .colors button.on { box-shadow: 0 0 0 2px var(--ink); }
+  .warn { margin-top: 14px; font-size: 12px; line-height: 1.5; background: #fffbeb; border: 1px solid #fde68a; color: #78350f; border-radius: 12px; padding: 10px 12px; }
+  .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+  .kv { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .kv span { color: var(--muted); }
+
+  .toast { position: absolute; left: 50%; bottom: 84px; transform: translate(-50%, 20px); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; opacity: 0; transition: .2s; z-index: 20; pointer-events: none; white-space: nowrap; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="hdr">
+    <div class="hdr-top">
+      <button class="hdr-back" id="back" hidden aria-label="Voltar">←</button>
+      <div class="hdr-txt"><small>Painel do administrador</small><h1 id="title">Gestão</h1></div>
+      <span class="pill">ADMIN</span>
+    </div>
+  </header>
+
+  <main class="content" id="content">
+
+    <!-- ============ Aulas (já existe hoje) ============ -->
+    <section class="screen" data-screen="aulas" data-title="Aulas e presenças">
+      <div class="note">Esta aba <b>já existe</b> no app (aulas da semana e chamada). O mockup foca na aba <b>Gestão</b>.</div>
+      <div class="sec">Hoje · segunda, 1 de dezembro</div>
+      <div class="list">
+        <div class="row bar" style="--c:var(--musc)"><div class="time"><b>06:00</b><small>60 min</small></div><div class="main"><b>Musculação</b><small>MV Trainer</small></div><b>12/20</b></div>
+        <div class="row bar" style="--c:var(--func)"><div class="time"><b>07:00</b><small>50 min</small></div><div class="main"><b>Funcional</b><small>MV Trainer</small></div><b>9/15</b></div>
+        <div class="row bar" style="--c:var(--hiit)"><div class="time"><b>18:00</b><small>45 min</small></div><div class="main"><b>HIIT</b><small>MV Trainer</small></div><b>16/16</b></div>
+      </div>
+    </section>
+
+    <!-- ============ Hub de gestão ============ -->
+    <section class="screen on" data-screen="gestao" data-title="Gestão">
+      <div class="note"><b>Mockup de proposta.</b> Selo verde = fase 1 (operar sem SQL). Os dados são fictícios.</div>
+      <div class="sec">Estrutura da academia</div>
+      <div class="grid">
+        <button class="tile p1" data-go="equipe"><div class="ic">👥</div><b>Equipe</b><small>Professores e acessos ao painel</small><span class="tag-p">Fase 1</span></button>
+        <button class="tile p1" data-go="locais"><div class="ic">📍</div><b>Locais</b><small>Onde as aulas acontecem</small><span class="tag-p">Fase 1</span></button>
+        <button class="tile p1" data-go="modalidades"><div class="ic">🏷️</div><b>Modalidades</b><small>Cor, vagas, duração</small><span class="tag-p">Fase 1</span></button>
+        <button class="tile p1" data-go="grade"><div class="ic">🗓️</div><b>Grade semanal</b><small>Horários fixos de cada dia</small><span class="tag-p">Fase 1</span></button>
+      </div>
+      <div class="sec">Operação</div>
+      <div class="grid">
+        <button class="tile p1" data-go="calendario"><div class="ic">⛔</div><b>Feriados e exceções</b><small>Fechar dia, cancelar ou criar aula</small><span class="tag-p">Fase 1</span></button>
+        <button class="tile" data-go="regras"><div class="ic">⚙️</div><b>Regras</b><small>Prazos, janela, limites</small><span class="tag-p">Fase 2</span></button>
+        <button class="tile" data-go="relatorios"><div class="ic">📊</div><b>Relatórios</b><small>Ocupação e presença</small><span class="tag-p">Fase 2</span></button>
+        <button class="tile" data-go="aviso"><div class="ic">📢</div><b>Aviso no app</b><small>Mensagem no topo da agenda</small><span class="tag-p">Fase 2</span></button>
+      </div>
+    </section>
+
+    <!-- ============ Equipe ============ -->
+    <section class="screen" data-screen="equipe" data-title="Equipe" data-parent="gestao">
+      <div class="sec">4 pessoas <button class="btn primary sm" data-sheet="sh-staff">+ Adicionar</button></div>
+      <div class="list">
+        <button class="row" data-sheet="sh-staff-edit"><div class="av dark">MV</div><div class="main"><b>MV Trainer</b><small>admin@mvtrainer.com</small></div><span class="badge admin">Admin</span></button>
+        <button class="row" data-sheet="sh-staff-edit"><div class="av">CA</div><div class="main"><b>Carlos Andrade</b><small>carlos@email.com · Musculação</small></div><span class="badge prof">Professor</span></button>
+        <button class="row" data-sheet="sh-staff-edit"><div class="av">JL</div><div class="main"><b>Juliana Lima</b><small>juliana@email.com · Funcional, HIIT</small></div><span class="badge prof">Professor</span></button>
+        <button class="row muted-row" data-sheet="sh-staff-edit"><div class="av">RS</div><div class="main"><b>Rafael Souza</b><small>Convite enviado · aguardando</small></div><span class="badge off">Pendente</span></button>
+      </div>
+      <div class="note"><b>Admin</b>: acesso total. <b>Professor</b>: vê as aulas e faz a chamada; não mexe em gestão.</div>
+    </section>
+
+    <!-- ============ Locais ============ -->
+    <section class="screen" data-screen="locais" data-title="Locais" data-parent="gestao">
+      <div class="sec">Locais cadastrados <button class="btn primary sm" data-sheet="sh-local">+ Adicionar</button></div>
+      <div class="list">
+        <button class="row" data-sheet="sh-local"><div class="av">📍</div><div class="main"><b>MV Trainer</b><small>Padrão · 4 modalidades</small></div><span class="chev">›</span></button>
+        <button class="row muted-row" data-sheet="sh-local"><div class="av">📍</div><div class="main"><b>Área externa</b><small>Desativado</small></div><span class="badge off">Inativo</span></button>
+      </div>
+      <div class="note">Trocar o nome de um local atualiza todas as aulas de uma vez (hoje o nome é copiado em cada aula).</div>
+    </section>
+
+    <!-- ============ Modalidades ============ -->
+    <section class="screen" data-screen="modalidades" data-title="Modalidades" data-parent="gestao">
+      <div class="sec">4 modalidades <button class="btn primary sm" data-sheet="sh-mod">+ Nova</button></div>
+      <div class="list">
+        <button class="row bar" style="--c:var(--func)" data-sheet="sh-mod"><span class="dot" style="background:var(--func)"></span><div class="main"><b>Funcional</b><small>15 vagas · 50 min · MV Trainer</small></div><span class="chev">›</span></button>
+        <button class="row bar" style="--c:var(--musc)" data-sheet="sh-mod"><span class="dot" style="background:var(--musc)"></span><div class="main"><b>Musculação</b><small>20 vagas · 60 min · MV Trainer</small></div><span class="chev">›</span></button>
+        <button class="row bar" style="--c:var(--hib)" data-sheet="sh-mod"><span class="dot" style="background:var(--hib)"></span><div class="main"><b>Híbrido</b><small>12 vagas · 60 min · MV Trainer</small></div><span class="chev">›</span></button>
+        <button class="row bar" style="--c:var(--hiit)" data-sheet="sh-mod"><span class="dot" style="background:var(--hiit)"></span><div class="main"><b>HIIT</b><small>16 vagas · 45 min · MV Trainer</small></div><span class="chev">›</span></button>
+      </div>
+    </section>
+
+    <!-- ============ Grade semanal ============ -->
+    <section class="screen" data-screen="grade" data-title="Grade semanal" data-parent="gestao">
+      <div class="days" id="gradeDays"></div>
+      <div class="sec"><span id="gradeLabel">Segunda · 7 horários</span><button class="btn primary sm" data-sheet="sh-horario">+ Horário</button></div>
+      <div class="list" id="gradeList"></div>
+      <div class="note">Mudanças valem para as aulas <b>ainda sem reserva</b>. Se alguma aula futura já tiver reserva, o app pergunta se mantém ou cancela.</div>
+    </section>
+
+    <!-- ============ Feriados e exceções ============ -->
+    <section class="screen" data-screen="calendario" data-title="Feriados e exceções" data-parent="gestao">
+      <div class="sec">Próximas exceções</div>
+      <div class="list">
+        <div class="row"><div class="av dark">25</div><div class="main"><b>Academia fechada</b><small>Qui, 25 dez · Natal · 6 aulas canceladas</small></div><span class="badge red">Fechado</span></div>
+        <div class="row"><div class="av">12</div><div class="main"><b>Funcional 07:00 cancelada</b><small>Sex, 12 dez · 3 alunos avisados</small></div><span class="badge red">Cancelada</span></div>
+        <div class="row"><div class="av">13</div><div class="main"><b>Aula extra · HIIT 10:00</b><small>Sáb, 13 dez · 16 vagas</small></div><span class="badge prof">Extra</span></div>
+      </div>
+      <div class="sec">Adicionar</div>
+      <div class="list">
+        <button class="btn ghost block" data-sheet="sh-fechar">⛔ Fechar a academia em um dia</button>
+        <button class="btn ghost block" data-sheet="sh-cancelar">✕ Cancelar uma aula</button>
+        <button class="btn ghost block" data-sheet="sh-horario">＋ Criar aula extra</button>
+      </div>
+    </section>
+
+    <!-- ============ Regras ============ -->
+    <section class="screen" data-screen="regras" data-title="Regras" data-parent="gestao">
+      <div class="sec">Reservas</div>
+      <div class="list">
+        <div class="set"><div><b>Prazo para cancelar</b><small>Aluno só cancela até este tempo antes da aula</small></div><div class="stepper" data-step="1" data-unit="h"><button>−</button><span>2h</span><button>+</button></div></div>
+        <div class="set"><div><b>Janela de reserva</b><small>Quantas semanas o aluno enxerga</small></div><div class="stepper" data-step="1" data-unit=" sem"><button>−</button><span>2 sem</span><button>+</button></div></div>
+        <div class="set"><div><b>Limite de reservas por dia</b><small>0 = sem limite</small></div><div class="stepper" data-step="1" data-unit=""><button>−</button><span>0</span><button>+</button></div></div>
+      </div>
+      <div class="sec">Fase 3</div>
+      <div class="list">
+        <div class="set"><div><b>Lista de espera</b><small>Quando lotar, o aluno entra na fila</small></div><button class="switch"></button></div>
+        <div class="set"><div><b>Penalidade por falta</b><small>3 faltas em 30 dias bloqueiam por 7 dias</small></div><button class="switch"></button></div>
+        <div class="set"><div><b>Mostrar professor ao aluno</b><small>Exibe o nome do professor no card da aula</small></div><button class="switch"></button></div>
+      </div>
+    </section>
+
+    <!-- ============ Relatórios ============ -->
+    <section class="screen" data-screen="relatorios" data-title="Relatórios" data-parent="gestao">
+      <div class="kpis">
+        <div class="kpi"><b>78%</b><small>Ocupação</small></div>
+        <div class="kpi"><b>86%</b><small>Presença</small></div>
+        <div class="kpi"><b>142</b><small>Alunos ativos</small></div>
+      </div>
+      <div class="sec">Ocupação por modalidade · últimos 30 dias</div>
+      <div class="list">
+        <div class="hbar" style="--c:var(--hiit)"><div class="hbar-top">HIIT <span>94%</span></div><div class="track"><i style="width:94%"></i></div></div>
+        <div class="hbar" style="--c:var(--func)"><div class="hbar-top">Funcional <span>81%</span></div><div class="track"><i style="width:81%"></i></div></div>
+        <div class="hbar" style="--c:var(--musc)"><div class="hbar-top">Musculação <span>72%</span></div><div class="track"><i style="width:72%"></i></div></div>
+        <div class="hbar" style="--c:var(--hib)"><div class="hbar-top">Híbrido <span>58%</span></div><div class="track"><i style="width:58%"></i></div></div>
+      </div>
+      <div class="sec">Horários mais cheios</div>
+      <div class="list">
+        <div class="row"><div class="time"><b>18:00</b><small>seg</small></div><div class="main"><b>HIIT</b><small>Lotou em 4 de 4 semanas</small></div><span class="badge red">100%</span></div>
+        <div class="row"><div class="time"><b>07:00</b><small>qua</small></div><div class="main"><b>Funcional</b><small>Média de 14 de 15</small></div><span class="badge prof">93%</span></div>
+      </div>
+      <div class="list" style="margin-top:14px"><button class="btn ghost block" data-toast="Planilha gerada (simulação)">⬇ Exportar planilha (CSV)</button></div>
+    </section>
+
+    <!-- ============ Aviso no app ============ -->
+    <section class="screen" data-screen="aviso" data-title="Aviso no app" data-parent="gestao">
+      <div class="list" style="margin-top:16px">
+        <div class="set"><div><b>Aviso ativo</b><small>Aparece no topo da agenda de todos os alunos</small></div><button class="switch on"></button></div>
+        <div><label>Mensagem</label><textarea class="inp" rows="3">🎄 Academia fechada dia 25/12. Boas festas!</textarea></div>
+        <div><label>Mostrar até</label><input class="inp" type="date" value="2026-12-26"></div>
+        <button class="btn primary block" data-toast="Aviso publicado">Publicar aviso</button>
+      </div>
+    </section>
+
+    <!-- ============ Alunos ============ -->
+    <section class="screen" data-screen="alunos" data-title="Alunos">
+      <div class="search">🔎 Buscar por nome ou celular</div>
+      <div class="sec">142 alunos</div>
+      <div class="list">
+        <button class="row" data-sheet="sh-aluno"><div class="av">MS</div><div class="main"><b>Mariana Souza</b><small>(11) 98765-4321 · Plano Completo</small></div><span class="badge prof">92%</span></button>
+        <button class="row" data-sheet="sh-aluno"><div class="av">PH</div><div class="main"><b>Pedro Henrique</b><small>(11) 91234-5678 · Plano Básico</small></div><span class="badge prof">75%</span></button>
+        <button class="row" data-sheet="sh-aluno"><div class="av">LC</div><div class="main"><b>Lucas Costa</b><small>(11) 99876-1234 · 2 aparelhos</small></div><span class="badge off">40%</span></button>
+        <button class="row muted-row" data-sheet="sh-aluno"><div class="av">XX</div><div class="main"><b>Fulano Teste</b><small>(11) 90000-0000 · bloqueado</small></div><span class="badge red">Bloqueado</span></button>
+      </div>
+      <div class="note">% = presença nas aulas reservadas (últimos 30 dias).</div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab" data-tab="aulas"><span>📅</span>Aulas</button>
+    <button class="tab" data-tab="alunos"><span>🧑‍🤝‍🧑</span>Alunos</button>
+    <button class="tab on" data-tab="gestao"><span>⚙️</span>Gestão</button>
+  </nav>
+
+  <div class="scrim" id="scrim"></div>
+
+  <!-- ============ Painéis ============ -->
+  <div class="sheet" id="sh-staff">
+    <div class="grab"></div>
+    <h3>Adicionar à equipe</h3>
+    <p class="sub">A pessoa recebe um e-mail para criar a própria senha e entrar no painel.</p>
+    <label>Nome completo</label><input class="inp" placeholder="Ex.: Carlos Andrade">
+    <label>E-mail</label><input class="inp" type="email" placeholder="email@exemplo.com">
+    <label>Celular (opcional)</label><input class="inp" placeholder="(11) 90000-0000">
+    <label>Papel</label>
+    <div class="seg" data-single><button class="on">Professor</button><button>Admin</button></div>
+    <label>Modalidades que dá aula</label>
+    <div class="seg"><button class="on"><i style="background:var(--func)"></i>Funcional</button><button><i style="background:var(--musc)"></i>Musculação</button><button><i style="background:var(--hib)"></i>Híbrido</button><button class="on"><i style="background:var(--hiit)"></i>HIIT</button></div>
+    <div class="actions"><button class="btn primary block" data-toast="Convite enviado por e-mail">Enviar convite</button><button class="btn ghost block" data-close>Cancelar</button></div>
+  </div>
+
+  <div class="sheet" id="sh-staff-edit">
+    <div class="grab"></div>
+    <h3>Carlos Andrade</h3>
+    <p class="sub">carlos@email.com · Professor desde 01/12/2026</p>
+    <div class="kv"><span>Papel</span><b>Professor</b></div>
+    <div class="kv"><span>Modalidades</span><b>Musculação</b></div>
+    <div class="kv"><span>Chamadas feitas</span><b>38</b></div>
+    <div class="actions">
+      <button class="btn ghost block" data-toast="E-mail de redefinição enviado">Redefinir senha</button>
+      <button class="btn ghost block" data-toast="Agora é admin">Tornar admin</button>
+      <button class="btn danger block" data-toast="Acesso desativado">Desativar acesso</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="sh-local">
+    <div class="grab"></div>
+    <h3>Local</h3>
+    <label>Nome</label><input class="inp" value="MV Trainer">
+    <label>Capacidade máxima (opcional)</label><input class="inp" type="number" placeholder="Sem limite">
+    <div class="set" style="margin-top:14px;padding:12px"><div><b>Ativo</b><small>Inativo não aparece para novas aulas</small></div><button class="switch on"></button></div>
+    <div class="actions"><button class="btn primary block" data-toast="Local salvo">Salvar</button><button class="btn ghost block" data-close>Cancelar</button></div>
+  </div>
+
+  <div class="sheet" id="sh-mod">
+    <div class="grab"></div>
+    <h3>Modalidade</h3>
+    <label>Nome</label><input class="inp" value="Funcional">
+    <label>Cor</label>
+    <div class="colors" data-single><button class="on" style="background:var(--func)"></button><button style="background:var(--musc)"></button><button style="background:var(--hib)"></button><button style="background:var(--hiit)"></button><button style="background:#0ea5e9"></button><button style="background:#f97316"></button></div>
+    <div class="two"><div><label>Vagas</label><input class="inp" type="number" value="15"></div><div><label>Duração (min)</label><input class="inp" type="number" value="50"></div></div>
+    <label>Local padrão</label><select class="inp"><option>MV Trainer</option></select>
+    <label>Professor padrão (opcional)</label><select class="inp"><option>Juliana Lima</option><option>Carlos Andrade</option><option>Nenhum</option></select>
+    <div class="set" style="margin-top:14px;padding:12px"><div><b>Ativa</b><small>Desativar tira da agenda e mantém o histórico</small></div><button class="switch on"></button></div>
+    <div class="actions"><button class="btn primary block" data-toast="Modalidade salva">Salvar</button><button class="btn ghost block" data-close>Cancelar</button></div>
+  </div>
+
+  <div class="sheet" id="sh-horario">
+    <div class="grab"></div>
+    <h3>Novo horário</h3>
+    <p class="sub">Repete toda semana. Para uma aula só, use "Criar aula extra".</p>
+    <label>Dia da semana</label>
+    <div class="seg" data-single><button class="on">Seg</button><button>Ter</button><button>Qua</button><button>Qui</button><button>Sex</button><button>Sáb</button></div>
+    <div class="two"><div><label>Início</label><input class="inp" type="time" value="19:00"></div><div><label>Vagas</label><input class="inp" type="number" placeholder="Padrão: 15"></div></div>
+    <label>Modalidade</label>
+    <div class="seg" data-single><button class="on"><i style="background:var(--func)"></i>Funcional</button><button><i style="background:var(--musc)"></i>Musculação</button><button><i style="background:var(--hib)"></i>Híbrido</button><button><i style="background:var(--hiit)"></i>HIIT</button></div>
+    <label>Local</label><select class="inp"><option>MV Trainer</option></select>
+    <label>Professor (opcional)</label><select class="inp"><option>Padrão da modalidade</option><option>Juliana Lima</option><option>Carlos Andrade</option></select>
+    <div class="actions"><button class="btn primary block" data-toast="Horário criado">Salvar horário</button><button class="btn ghost block" data-close>Cancelar</button></div>
+  </div>
+
+  <div class="sheet" id="sh-fechar">
+    <div class="grab"></div>
+    <h3>Fechar a academia</h3>
+    <label>Data</label><input class="inp" type="date" value="2026-12-25">
+    <label>Motivo (aparece para o aluno)</label><input class="inp" value="Natal">
+    <div class="warn">⚠️ <b>6 aulas</b> e <b>23 reservas</b> neste dia serão canceladas. Os alunos verão o aviso no app.</div>
+    <div class="actions"><button class="btn primary block" data-toast="Dia fechado">Fechar dia</button><button class="btn ghost block" data-close>Cancelar</button></div>
+  </div>
+
+  <div class="sheet" id="sh-cancelar">
+    <div class="grab"></div>
+    <h3>Cancelar aula</h3>
+    <label>Aula</label><select class="inp"><option>Sex, 12 dez · 07:00 · Funcional (3 reservas)</option><option>Sex, 12 dez · 18:00 · HIIT (11 reservas)</option></select>
+    <label>Motivo</label><input class="inp" placeholder="Ex.: professor em curso">
+    <div class="warn">⚠️ As reservas dessa aula serão canceladas e os alunos avisados no app.</div>
+    <div class="actions"><button class="btn danger block" data-toast="Aula cancelada">Cancelar aula</button><button class="btn ghost block" data-close>Voltar</button></div>
+  </div>
+
+  <div class="sheet" id="sh-aluno">
+    <div class="grab"></div>
+    <h3>Mariana Souza</h3>
+    <p class="sub">(11) 98765-4321 · 1 aparelho</p>
+    <div class="kv"><span>Plano</span><b>Completo</b></div>
+    <div class="kv"><span>Válido até</span><b>31/12/2026</b></div>
+    <div class="kv"><span>Reservas (30 dias)</span><b>13</b></div>
+    <div class="kv"><span>Presenças · faltas</span><b>12 · 1</b></div>
+    <div class="kv"><span>Próxima aula</span><b>Ter 07:00 · Funcional</b></div>
+    <div class="actions">
+      <button class="btn ghost block" data-toast="Plano atualizado">Editar plano</button>
+      <button class="btn ghost block" data-toast="Reserva criada">Reservar aula para ela</button>
+      <button class="btn danger block" data-toast="Aluno bloqueado">Bloquear reservas</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  // Navegação simples entre telas do mockup.
+  const $ = (s, el = document) => el.querySelector(s)
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)]
+  let current = 'gestao'
+
+  function go(name) {
+    const target = $(`[data-screen="${name}"]`)
+    if (!target) return
+    $$('.screen').forEach((s) => s.classList.toggle('on', s === target))
+    $('#title').textContent = target.dataset.title
+    $('#back').hidden = !target.dataset.parent
+    const tab = target.dataset.parent || name
+    $$('.tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === tab))
+    $('#content').scrollTop = 0
+    current = name
+  }
+  $('#back').onclick = () => go($(`[data-screen="${current}"]`).dataset.parent)
+  $$('.tab').forEach((t) => (t.onclick = () => go(t.dataset.tab)))
+  $$('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go)))
+
+  // Painéis inferiores
+  function closeSheets() { $$('.sheet').forEach((s) => s.classList.remove('on')); $('#scrim').classList.remove('on') }
+  document.addEventListener('click', (e) => {
+    const opener = e.target.closest('[data-sheet]')
+    if (opener) { closeSheets(); $('#' + opener.dataset.sheet).classList.add('on'); $('#scrim').classList.add('on'); return }
+    if (e.target.closest('[data-close]') || e.target.id === 'scrim') closeSheets()
+    const t = e.target.closest('[data-toast]')
+    if (t) { closeSheets(); toast(t.dataset.toast) }
+    const sw = e.target.closest('.switch'); if (sw) sw.classList.toggle('on')
+    const seg = e.target.closest('.seg button, .colors button')
+    if (seg) {
+      const group = seg.parentElement
+      if (group.hasAttribute('data-single')) $$('button', group).forEach((b) => b.classList.toggle('on', b === seg))
+      else seg.classList.toggle('on')
+    }
+    const st = e.target.closest('.stepper button')
+    if (st) {
+      const box = st.parentElement, span = $('span', box), unit = box.dataset.unit
+      const v = Math.max(0, parseInt(span.textContent) + (st.textContent === '+' ? 1 : -1))
+      span.textContent = v + unit
+    }
+  })
+  let tmr
+  function toast(msg) { const el = $('#toast'); el.textContent = '✓ ' + msg; el.classList.add('on'); clearTimeout(tmr); tmr = setTimeout(() => el.classList.remove('on'), 1800) }
+
+  // Grade semanal fictícia
+  const MOD = { func: ['Funcional', 'var(--func)', 50], musc: ['Musculação', 'var(--musc)', 60], hib: ['Híbrido', 'var(--hib)', 60], hiit: ['HIIT', 'var(--hiit)', 45] }
+  const GRADE = {
+    Seg: [['06:00', 'musc'], ['07:00', 'func'], ['08:00', 'hib'], ['12:00', 'hiit'], ['17:00', 'musc'], ['18:00', 'hiit'], ['19:00', 'func']],
+    Ter: [['06:00', 'func'], ['07:00', 'musc'], ['18:00', 'hib'], ['19:00', 'hiit']],
+    Qua: [['06:00', 'musc'], ['07:00', 'func'], ['12:00', 'hiit'], ['18:00', 'hiit'], ['19:00', 'func']],
+    Qui: [['06:00', 'func'], ['07:00', 'musc'], ['18:00', 'hib'], ['19:00', 'hiit']],
+    Sex: [['06:00', 'musc'], ['07:00', 'func'], ['18:00', 'hiit']],
+    Sáb: [['08:00', 'func'], ['09:00', 'hib']],
+  }
+  function renderDay(day) {
+    $$('#gradeDays .day').forEach((d) => d.classList.toggle('sel', d.dataset.day === day))
+    const items = GRADE[day]
+    $('#gradeLabel').textContent = `${{ Seg: 'Segunda', Ter: 'Terça', Qua: 'Quarta', Qui: 'Quinta', Sex: 'Sexta', Sáb: 'Sábado' }[day]} · ${items.length} horários`
+    $('#gradeList').innerHTML = items.map(([h, m]) => {
+      const [name, color, dur] = MOD[m]
+      return `<button class="row bar" style="--c:${color}" data-sheet="sh-horario"><div class="time"><b>${h}</b><small>${dur} min</small></div><div class="main"><b>${name}</b><small>MV Trainer</small></div><span class="chev">›</span></button>`
+    }).join('')
+  }
+  $('#gradeDays').innerHTML = Object.keys(GRADE).map((d) => `<button class="day" data-day="${d}"><small>${d}</small><b>${GRADE[d].length}</b></button>`).join('')
+  $$('#gradeDays .day').forEach((d) => (d.onclick = () => renderDay(d.dataset.day)))
+  renderDay('Seg')
+</script>
+</body>
+</html>

@@ -17,3 +17,9 @@ export function unwrap<T>({ data, error }: { data: unknown; error: PostgrestErro
   if (data === null || data === undefined) throw new BookingError('UNKNOWN', 'Resposta vazia do servidor.')
   return data as T
 }
+
+/** Como `unwrap`, mas aceita `null` (funções que devolvem "nada encontrado"). */
+export function unwrapNullable<T>({ data, error }: { data: unknown; error: PostgrestError | null }): T | null {
+  if (error) throw toBookingError(error)
+  return (data ?? null) as T | null
+}

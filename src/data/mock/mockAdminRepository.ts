@@ -29,7 +29,7 @@ import {
 /** Só no modo mock. Aparecem na tela de login como dica. */
 export const MOCK_ADMIN_CREDENTIALS = { email: 'admin@mvtrainer.com', password: 'admin123' } as const
 
-const MOCK_ADMIN: AdminUser = { id: 'mock-admin', email: MOCK_ADMIN_CREDENTIALS.email }
+const MOCK_ADMIN: AdminUser = { id: 'mock-admin', email: MOCK_ADMIN_CREDENTIALS.email, fullName: 'Administrador', role: 'admin' }
 
 const FIRST = ['Mariana', 'João', 'Ana', 'Pedro', 'Beatriz', 'Lucas', 'Camila', 'Rafael', 'Juliana', 'Gabriel', 'Larissa', 'Thiago', 'Fernanda', 'Bruno', 'Letícia', 'Diego', 'Patrícia', 'Felipe', 'Aline', 'Gustavo', 'Renata', 'Matheus', 'Vanessa', 'Rodrigo', 'Carolina', 'André', 'Isabela', 'Vinícius', 'Natália', 'Eduardo', 'Paula', 'Henrique', 'Tatiane', 'Leonardo', 'Priscila', 'Caio']
 const LAST = ['Souza', 'Silva', 'Oliveira', 'Santos', 'Pereira', 'Costa', 'Almeida', 'Ferreira', 'Rodrigues', 'Lima', 'Gomes', 'Martins', 'Araújo', 'Ribeiro', 'Carvalho', 'Barbosa', 'Rocha', 'Mendes', 'Moreira', 'Teixeira']
@@ -136,6 +136,12 @@ export function createMockAdminRepository({ storage, now = () => new Date() }: M
       bookedCount: entries.length,
       walkInCount: entries.filter((e) => e.kind === 'walk_in').length,
       presentCount: entries.filter((e) => e.present).length,
+      waitlistCount: 0,
+      coachId: null,
+      locationId: null,
+      cancelled: false,
+      cancelReason: null,
+      isExtra: false,
     }
   }
 
@@ -154,6 +160,10 @@ export function createMockAdminRepository({ storage, now = () => new Date() }: M
       if (!ok) throw new BookingError('INVALID_CREDENTIALS')
       writeJson(storage, MOCK_KEYS.adminSession, MOCK_ADMIN)
       return MOCK_ADMIN
+    },
+
+    async redeemAccessCode() {
+      throw new BookingError('NOT_SUPPORTED') // convites só existem no Supabase
     },
 
     async signOut() {

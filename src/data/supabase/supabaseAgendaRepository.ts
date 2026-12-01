@@ -18,11 +18,13 @@ import {
   toBooking,
   toClassSession,
   toModality,
+  toPublicSettings,
   toStudent,
   type ClassSessionRow,
   type ModalityRow,
   type MyBookingRow,
   type ProfileRow,
+  type PublicSettingsRow,
 } from './rows'
 import { toBookingError, unwrap } from './supabaseErrors'
 
@@ -95,6 +97,20 @@ export function createSupabaseAgendaRepository(client: SupabaseClient): AgendaRe
 
     async cancelBooking(bookingId) {
       const { error } = await client.rpc('cancel_booking', { p_booking_id: bookingId })
+      if (error) throw toBookingError(error)
+    },
+
+    async getSettings() {
+      return toPublicSettings(unwrap<PublicSettingsRow>(await client.rpc('get_public_settings')))
+    },
+
+    async joinWaitlist(sessionId) {
+      if (!(await currentUserId())) throw new BookingError('IDENTITY_REQUIRED')
+      return unwrap<number>(await client.rpc('join_waitlist', { p_session_id: sessionId }))
+    },
+
+    async leaveWaitlist(sessionId) {
+      const { error } = await client.rpc('leave_waitlist', { p_session_id: sessionId })
       if (error) throw toBookingError(error)
     },
 

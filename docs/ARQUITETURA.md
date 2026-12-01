@@ -65,6 +65,8 @@ O ponto de corte fica em `DESKTOP_MEDIA_QUERY` (`app/tabs.ts`) e nas `@media (mi
 - Contrato próprio, `data/AdminRepository.ts`, com mock e Supabase. A escolha fica em `data/createAdminServices.ts`.
 - No Supabase, o admin usa um **cliente separado** (`getSupabaseAdminClient`, outra chave de sessão). Assim, o login do admin num aparelho não apaga a sessão anônima de um aluno.
 - Telas: `AdminHome` (semana, resumo, filtros, aulas) e `AttendanceScreen` (chamada), que desliza por cima como no mock, mais o `AddPersonSheet`.
+- **Papéis:** admin (abas Aulas, Alunos e Gestão) e professor (só Aulas). O banco confere com `assert_staff` (aulas e chamada) e `assert_admin` (gestão).
+- **Gestão** (`features/admin/management/`): contrato próprio `data/AdminManagementRepository.ts`, só com implementação Supabase (no mock, `NOT_SUPPORTED`), hooks em `queries/managementQueries.ts` e regras puras em `domain/management.ts`. Cada escrita recarrega a gestão, o painel e a agenda do aluno. Detalhes em [ADMIN-GESTAO.md](ADMIN-GESTAO.md).
 - Regras puras em `domain/admin.ts` (situação da aula, ordem da chamada, validação do avulso).
 - No mock, os dois apps compartilham o `localStorage` (`data/mock/mockStore.ts`): o avulso adicionado pelo admin ocupa vaga na agenda do aluno.
 

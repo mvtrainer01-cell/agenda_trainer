@@ -11,7 +11,8 @@ Para o link publicado funcionar de verdade (sem dados de teste):
 | 1 | Supabase → Authentication → Sign In / Providers | Ativar **Allow anonymous sign-ins** | `GET /auth/v1/settings` devolve `"anonymous_users": true` |
 | 2 | Supabase → Authentication → Rate Limits | Sessões anônimas por IP: ~100/hora (todos no Wi-Fi da academia) | Painel |
 | 3 | Supabase → Authentication → Users | Criar o admin (e-mail + senha forte, *Auto Confirm User*) | Painel |
-| 4 | Supabase → SQL Editor | Aplicar `20261127000001_admin_attendance.sql` e inserir o admin em `staff` (passo 3.2) | `select * from supabase_migrations.schema_migrations` lista as 3 versões |
+| 4 | Supabase → SQL Editor | Aplicar as migrações que faltarem, em ordem (seção 2), e inserir o admin em `staff` (passo 3.2) | Gestão → Equipe abre no painel |
+| 4b | Supabase → Authentication → Sign In / Providers → Email | **Confirm email desligado** (o professor entra logo após criar a senha com o código) | `GET /auth/v1/settings` devolve `"mailer_autoconfirm": true` |
 | 5 | Vercel → Settings → Environment Variables (Production) | `VITE_DATA_SOURCE=supabase`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | `vercel env pull --environment=production` |
 | 6 | Vercel | Novo deploy **depois** de mudar variáveis (o Vite grava os valores no build) | O JavaScript publicado contém `ivtvkjencpxdavyugrtu` |
 | 7 | App publicado | Reservar uma aula, cancelar, entrar no `/admin` e abrir a chamada | Reserva aparece em `admin_bookings` |
@@ -30,7 +31,8 @@ Pendente antes de divulgar amplamente: captcha nas sessões anônimas (passo 3, 
 2. Cole e rode, **nesta ordem**, o conteúdo de:
    1. [`supabase/migrations/20261126000000_init_agenda.sql`](../supabase/migrations/20261126000000_init_agenda.sql) (app do aluno);
    2. [`supabase/migrations/20261127000000_retention_admin_view.sql`](../supabase/migrations/20261127000000_retention_admin_view.sql) (retenção de 2 meses e visão `admin_bookings`);
-   3. [`supabase/migrations/20261127000001_admin_attendance.sql`](../supabase/migrations/20261127000001_admin_attendance.sql) (painel do admin).
+   3. [`supabase/migrations/20261127000001_admin_attendance.sql`](../supabase/migrations/20261127000001_admin_attendance.sql) (painel do admin);
+   4. [`supabase/migrations/20261201000000_admin_management.sql`](../supabase/migrations/20261201000000_admin_management.sql) (gestão: equipe, locais, grade, exceções, alunos, regras, fila, relatórios; ver [ADMIN-GESTAO.md](ADMIN-GESTAO.md)).
 3. Cole e rode [`supabase/seed.sql`](../supabase/seed.sql). Ajuste antes para a grade real da academia (RN-04).
 
 **Opção B: Supabase CLI (recomendada quando o projeto crescer)**
@@ -78,13 +80,15 @@ update public.profiles
 
 ## 3.2. Criar o administrador
 
+> Depois do primeiro admin, o resto da equipe é cadastrado **pelo app**: Gestão → Equipe → "+ Adicionar" gera um código de primeiro acesso.
+
 O admin é o **único usuário com login**. Para criar:
 
 1. **Authentication → Users → Add user → Create new user**: informe o e-mail e uma senha forte e marque *Auto Confirm User*.
 2. No **SQL Editor**, dê o papel de admin:
    ```sql
-   insert into public.staff (user_id)
-   select id from auth.users where email = 'email-do-admin@exemplo.com';
+   insert into public.staff (user_id, full_name, email, role)
+   select id, 'Administrador', email, 'admin' from auth.users where email = 'email-do-admin@exemplo.com';
    ```
 3. Pronto: no app, o botão **Admin** (topo) abre `/admin`, onde ele entra com esse e-mail e senha.
 

@@ -1,15 +1,19 @@
 import type { AdminSession, RosterEntry, WalkInInput } from '../domain/admin'
+import type { StaffRole } from '../domain/management'
 import type { IsoDate } from '../domain/types'
 
+/** Quem está logado no painel: admin (tudo) ou professor (aulas e chamada). */
 export interface AdminUser {
   id: string
   email: string
+  fullName: string
+  role: StaffRole
 }
 
 /**
  * Contrato de dados do painel do administrador (RN-18 a RN-21).
  *
- * O admin é o ÚNICO usuário com login (e-mail e senha). Duas implementações:
+ * Equipe (admin e professor) entra com e-mail e senha. Duas implementações:
  * - `mock/`: credenciais de demonstração e dados simulados no navegador;
  * - `supabase/`: Supabase Auth + funções `admin_*` do banco, que conferem
  *   `is_admin()` antes de qualquer leitura ou escrita.
@@ -19,8 +23,13 @@ export interface AdminUser {
 export interface AdminRepository {
   /** Admin logado neste navegador, ou `null`. */
   getCurrentAdmin(): Promise<AdminUser | null>
-  /** Lança `INVALID_CREDENTIALS` ou `NOT_ADMIN` (usuário existe mas não é admin). */
+  /** Lança `INVALID_CREDENTIALS` ou `NOT_ADMIN` (usuário existe mas não é da equipe). */
   signIn(email: string, password: string): Promise<AdminUser>
+  /**
+   * Primeiro acesso (código de convite: cria a conta) ou nova senha (código de
+   * nova senha), e já entra. Lança `INVALID_CODE`, `WEAK_PASSWORD`...
+   */
+  redeemAccessCode(email: string, code: string, password: string): Promise<AdminUser>
   signOut(): Promise<void>
 
   /** Aulas do intervalo (inclusive), com ocupação, avulsos e presenças salvas. */

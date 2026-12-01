@@ -63,5 +63,5 @@ function AdminGate({ onExit }: { onExit: () => void }) {
       </div>
     )
   }
-  return me.data ? <AdminPanel onExit={onExit} /> : <AdminLogin onExit={onExit} />
+  return me.data ? <AdminPanel me={me.data} onExit={onExit} /> : <AdminLogin onExit={onExit} />
 }

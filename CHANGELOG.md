@@ -2,6 +2,24 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.6.0] - 2026-12-01
+
+Gestão completa pelo administrador ([docs/ADMIN-GESTAO.md](docs/ADMIN-GESTAO.md)).
+
+### Adicionado
+- Painel com abas **Aulas | Alunos | Gestão** (admin) e acesso de **professor** (só aulas e chamada).
+- **Equipe:** convite por código de primeiro acesso, papéis, desativar, código de nova senha, excluir acesso.
+- **Locais**, **modalidades** e **grade semanal** editáveis. Mudanças refazem as aulas futuras sem reserva; as com reserva são mantidas e o admin é avisado.
+- **Feriados e exceções:** fechar a academia num dia, cancelar/reativar aula, aula extra, ajustar vagas/local/professor de uma aula.
+- **Reservas pelo admin:** cancelar (sem prazo), reservar em nome do aluno, mover para outra aula.
+- **Alunos:** busca, ficha (plano, validade, presença, faltas, histórico), bloqueio.
+- **Regras configuráveis:** prazo de cancelamento, semanas visíveis, fechamento antes do início, limite por dia, lista de espera, penalidade por falta, mostrar professor.
+- **Aviso no topo do app**, **relatórios** (ocupação, horários mais cheios, faltas), **planilha CSV** e **histórico** de ações.
+- App do aluno: aula cancelada com motivo, reserva cancelada pela academia em Minhas aulas, fila de espera, aviso do admin.
+
+### Banco
+- Migração `20261201000000_admin_management.sql` (+ testes `supabase/tests/management.db.test.mjs`). Professor e local das aulas passam a ser referências (`coach_id`, `location_id`).
+
 ## [0.5.3] - 2026-12-01
 
 ### Removido

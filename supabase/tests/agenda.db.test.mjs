@@ -13,7 +13,14 @@ const db = new PGlite()
 await db.exec(`
   create role anon; create role authenticated;
   create schema auth;
-  create table auth.users (id uuid primary key);
+  create table auth.users (
+    id uuid primary key, email text, raw_user_meta_data jsonb default '{}',
+    encrypted_password text, updated_at timestamptz
+  );
+  -- pgcrypto do Supabase (schema extensions), simulado.
+  create schema extensions;
+  create function extensions.gen_salt(text) returns text language sql as $$ select 'salt' $$;
+  create function extensions.crypt(text, text) returns text language sql as $$ select 'hash:' || $1 $$;
   create function auth.uid() returns uuid language sql stable as $$
     select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   create publication supabase_realtime;
@@ -158,11 +165,11 @@ await db.exec('reset role')
 
 // --- Retenção de 2 meses -----------------------------------------------------
 const oldSession = (await db.query(`
-  insert into public.class_sessions (modality_id, starts_at, duration_min, capacity, coach, room)
-  values ('func', now() - interval '70 days', 50, 15, 'Prof. Ana', 'Sala Funcional') returning id`)).rows[0].id
+  insert into public.class_sessions (modality_id, starts_at, duration_min, capacity)
+  values ('func', now() - interval '70 days', 50, 15) returning id`)).rows[0].id
 const recentSession = (await db.query(`
-  insert into public.class_sessions (modality_id, starts_at, duration_min, capacity, coach, room)
-  values ('func', now() - interval '40 days', 50, 15, 'Prof. Ana', 'Sala Funcional') returning id`)).rows[0].id
+  insert into public.class_sessions (modality_id, starts_at, duration_min, capacity)
+  values ('func', now() - interval '40 days', 50, 15) returning id`)).rows[0].id
 await db.exec(`insert into public.bookings (session_id, student_id) values ('${oldSession}', '${A}'), ('${recentSession}', '${A}')`)
 const purge = (await db.query('select * from public.purge_old_records()')).rows[0]
 check('limpeza apaga aula com mais de 2 meses', (await db.query(`select 1 from public.class_sessions where id = '${oldSession}'`)).rows.length === 0, JSON.stringify(purge))
@@ -175,7 +182,7 @@ await expectError('retenção inválida', 'select * from public.purge_old_record
 // Painel do admin (RN-18 a RN-21)
 // =============================================================================
 const ADMIN = '00000000-0000-0000-0000-0000000000ad'
-await db.exec(`insert into auth.users (id) values ('${ADMIN}'); insert into public.staff (user_id) values ('${ADMIN}')`)
+await db.exec(`insert into auth.users (id) values ('${ADMIN}'); insert into public.staff (user_id, full_name) values ('${ADMIN}', 'Admin Teste')`)
 const day = classes.find((c) => c.session_id === future[4].session_id).class_date
 const isoDay = new Date(day).toISOString().slice(0, 10)
 
@@ -190,7 +197,8 @@ const bookingA = (await db.query(`select public.book_class('${rollSession}') as 
 
 await as(ADMIN)
 check('is_admin() verdadeiro para admin', (await db.query('select public.is_admin() as v')).rows[0].v === true)
-const daySessions = (await db.query(`select * from public.admin_list_sessions('${isoDay}', '${isoDay}')`)).rows
+const adminSessions = async (from, to = from) => (await db.query(`select public.admin_list_sessions('${from}', '${to}') as v`)).rows[0].v
+const daySessions = await adminSessions(isoDay)
 const rollBefore = daySessions.find((r) => r.session_id === rollSession)
 check('admin lista as aulas do dia', daySessions.length > 0 && rollBefore?.booked_count === 1, `(${daySessions.length})`)
 await expectError('período grande demais', `select * from public.admin_list_sessions('2026-01-01', '2026-06-01')`, 'OUT_OF_WINDOW')
@@ -220,7 +228,7 @@ await as(ADMIN)
 await db.query(`select public.admin_save_attendance('${rollSession}', array['${bookingA}']::uuid[])`)
 roster = (await db.query(`select * from public.admin_get_roster('${rollSession}')`)).rows
 check('RN-19 salva presença e falta', roster.find((r) => r.entry_id === bookingA)?.present === true && roster.filter((r) => r.present).length === 1)
-const summary = (await db.query(`select * from public.admin_list_sessions('${isoDay}', '${isoDay}')`)).rows.find((r) => r.session_id === rollSession)
+const summary = (await adminSessions(isoDay)).find((r) => r.session_id === rollSession)
 check('resumo com avulsos e presenças', summary.walk_in_count === 2 && summary.present_count === 1 && summary.booked_count === 3)
 
 await db.query(`select public.admin_remove_walk_in('${walkIn}')`)
@@ -235,6 +243,12 @@ await db.exec('set role authenticated')
 check('RLS: aluno não lê avulsos', (await db.query('select * from public.walk_ins')).rows.length === 0)
 check('RLS: aluno não lê staff', (await db.query('select * from public.staff')).rows.length === 0)
 await db.exec('reset role')
+
+// =============================================================================
+// Gestão pelo administrador (docs/ADMIN-GESTAO.md)
+// =============================================================================
+const { runManagementTests } = await import('./management.db.test.mjs')
+await runManagementTests({ db, check, as, expectError, adminSessions, ids: { A, B, ADMIN } })
 
 console.log(failures ? `\n${failures} FALHA(S)` : '\nTODOS OS TESTES DO BANCO PASSARAM')
 process.exit(failures ? 1 : 0)

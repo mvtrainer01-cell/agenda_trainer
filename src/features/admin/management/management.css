@@ -1,0 +1,115 @@
+/* =============================================================================
+   Gestão pelo admin (mockup docs/mockups/admin-gestao.html).
+   Prefixo `mg-`. Botões, campos e erros vêm do painel (AdminApp.css).
+   ============================================================================= */
+
+.mg-body { padding-bottom: 12px; }
+
+.mg-sec { padding: 16px 20px 8px; font-size: 13px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.mg-list { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+
+.mg-note { margin: 14px 16px 0; font-size: 12px; line-height: 1.5; color: var(--brand-dark); background: var(--tint); border: 1px solid var(--tint-line); border-radius: 12px; padding: 10px 12px; }
+.mg-note.warn { background: #fffbeb; border-color: #fde68a; color: #78350f; }
+.mg-sheet .mg-note { margin: 14px 0 0; }
+
+/* Hub */
+.mg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
+.mg-tile { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px; min-height: 100px; font-family: inherit; color: var(--ink); }
+.mg-tile:active { transform: scale(.98); }
+.mg-tile .ic { width: 36px; height: 36px; border-radius: 11px; background: var(--ink); color: var(--brand-2); display: grid; place-items: center; font-size: 18px; }
+.mg-tile b { font-size: 15px; }
+.mg-tile small { font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+/* Linhas */
+.mg-row { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; position: relative; overflow: hidden; font-family: inherit; color: var(--ink); }
+button.mg-row { cursor: pointer; }
+button.mg-row:active { transform: scale(.99); }
+.mg-row.bar { padding-left: 18px; }
+.mg-row.bar::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
+.mg-row.muted { opacity: .55; }
+.mg-row-main { flex: 1; min-width: 0; }
+.mg-row-main b { font-size: 15px; display: block; overflow: hidden; text-overflow: ellipsis; }
+.mg-row-main small { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; line-height: 1.35; }
+.mg-chev { color: #c0c4cc; font-size: 20px; }
+.mg-av { width: 40px; height: 40px; border-radius: 50%; background: var(--tint-2); color: var(--brand-dark); display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
+.mg-av.dark { background: var(--ink); color: var(--brand-2); }
+.mg-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+.mg-time { width: 54px; text-align: center; flex-shrink: 0; }
+.mg-time b { font-size: 17px; display: block; }
+.mg-time small { font-size: 11px; color: var(--muted); }
+
+.mg-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+.mg-badge.dark { background: var(--ink); color: var(--brand-2); }
+.mg-badge.green { background: var(--tint-2); color: var(--brand-dark); }
+.mg-badge.off { background: #eef0ee; color: var(--muted); }
+.mg-badge.red { background: #fef2f2; color: #dc2626; }
+
+.adm-btn.sm { padding: 6px 12px; font-size: 12px; border-radius: 999px; }
+.adm-btn.danger { background: #fef2f2; color: #dc2626; }
+
+/* Formulários (dentro do BottomSheet) */
+.mg-sheet { padding-bottom: 8px; }
+.mg-sheet h3 { font-size: 19px; font-weight: 800; }
+.mg-sheet .mg-sub { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.mg-field { margin-top: 2px; }
+.mg-hint { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+.mg-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mg-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+select.adm-input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 32px; }
+textarea.adm-input { resize: vertical; min-height: 80px; }
+
+.mg-seg { display: flex; gap: 8px; flex-wrap: wrap; }
+.mg-seg button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; font-family: inherit; color: var(--ink); }
+.mg-seg button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.mg-seg i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+.mg-colors { display: flex; gap: 10px; flex-wrap: wrap; }
+.mg-colors button { width: 32px; height: 32px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+.mg-colors button.on { box-shadow: 0 0 0 2px var(--ink); }
+
+/* Configurações */
+.mg-set { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mg-set b { font-size: 14px; display: block; }
+.mg-set small { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; line-height: 1.35; }
+.mg-stepper { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.mg-stepper button { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: #f4f6f4; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; color: var(--ink); }
+.mg-stepper button:disabled { opacity: .35; cursor: default; }
+.mg-stepper span { font-weight: 800; font-size: 14px; min-width: 48px; text-align: center; }
+.mg-switch { width: 46px; height: 28px; border-radius: 999px; background: #d4d8d4; border: 0; position: relative; cursor: pointer; flex-shrink: 0; transition: background .2s; }
+.mg-switch::after { content: ''; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px #0003; }
+.mg-switch.on { background: var(--brand); }
+.mg-switch.on::after { transform: translateX(18px); }
+.mg-switch:disabled { opacity: .5; }
+
+/* Relatórios */
+.mg-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 16px 16px 4px; }
+.mg-kpi { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.mg-kpi b { font-size: 20px; display: block; }
+.mg-kpi small { font-size: 11px; color: var(--muted); }
+.mg-hbar { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+.mg-hbar-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; gap: 8px; }
+.mg-hbar-top span { color: var(--muted); font-weight: 500; }
+.mg-track { height: 6px; background: #e8ece8; border-radius: 9px; margin-top: 8px; overflow: hidden; }
+.mg-track i { display: block; height: 100%; background: var(--c); border-radius: 9px; }
+
+/* Código de acesso (convite / nova senha) */
+.mg-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 26px; font-weight: 800; letter-spacing: 4px; text-align: center; background: var(--tint); border: 1px dashed var(--brand); border-radius: 14px; padding: 14px; margin-top: 14px; color: var(--brand-dark); user-select: all; }
+
+/* Busca */
+.mg-search { margin: 14px 16px 0; }
+
+/* Abas inferiores do painel (Aulas | Alunos | Gestão) */
+.mg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border-top: 1px solid var(--line); flex-shrink: 0; padding-bottom: var(--safe-bottom); }
+.mg-tab { background: none; border: 0; padding: 9px 0 11px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; font-family: inherit; }
+.mg-tab span { font-size: 19px; filter: grayscale(1); opacity: .6; }
+.mg-tab.on { color: var(--brand); }
+.mg-tab.on span { filter: none; opacity: 1; }
+
+@media (min-width: 900px) {
+  .mg-sec { padding: 18px 4px 10px; }
+  .mg-list, .mg-grid, .mg-kpis { padding-left: 0; padding-right: 0; }
+  .mg-grid { grid-template-columns: repeat(4, 1fr); }
+  .mg-note, .mg-search { margin-left: 0; margin-right: 0; }
+  .mg-tabs { max-width: 760px; width: 100%; margin: 0 auto; border: 1px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0; }
+  button.mg-row:hover, .mg-tile:hover { border-color: #cfd4cf; }
+}

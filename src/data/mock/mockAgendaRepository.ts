@@ -8,6 +8,7 @@
 import { addDays, parseIsoDate, startOfDay, toIsoDate } from '../../domain/dates'
 import { BookingError } from '../../domain/errors'
 import { validateIdentity, type StudentIdentity } from '../../domain/identity'
+import { DEFAULT_SETTINGS } from '../../domain/policy'
 import { assertCanBook, assertCanCancel, getBookingWindow } from '../../domain/rules'
 import type { Booking, ClassInfo, ClassSession, Student } from '../../domain/types'
 import type { AgendaRepository } from '../AgendaRepository'
@@ -52,6 +53,9 @@ export function createMockAgendaRepository({ storage, now = () => new Date() }: 
       // RN-20/RN-21: pessoas adicionadas pelo admin contam e podem passar da capacidade.
       takenSeats: simulatedTakenSeats(info) + (mine ? 1 : 0) + (walkIns[info.id]?.length ?? 0),
       myBookingId: mine?.bookingId ?? null,
+      cancelled: false,
+      cancelReason: null,
+      myWaitlistPosition: null,
     }
   }
 
@@ -96,7 +100,7 @@ export function createMockAgendaRepository({ storage, now = () => new Date() }: 
       return Object.values(readBookings()).flatMap((stored) => {
         try {
           const session = findMockClassInfo(stored.sessionId)
-          return [{ id: stored.bookingId, createdAt: new Date(stored.createdAt), session }]
+          return [{ id: stored.bookingId, createdAt: new Date(stored.createdAt), session, status: 'booked' as const, cancelReason: null }]
         } catch {
           return [] // reserva antiga de uma grade que não existe mais
         }
@@ -119,6 +123,18 @@ export function createMockAgendaRepository({ storage, now = () => new Date() }: 
       assertCanCancel(findMockClassInfo(stored.sessionId).startsAt, now())
       delete bookings[stored.sessionId]
       writeBookings(bookings)
+    },
+
+    async getSettings() {
+      return DEFAULT_SETTINGS
+    },
+
+    async joinWaitlist() {
+      throw new BookingError('WAITLIST_DISABLED') // no mock a fila fica desligada
+    },
+
+    async leaveWaitlist() {
+      throw new BookingError('WAITLIST_DISABLED')
     },
 
     subscribeToChanges(onChange) {

@@ -33,6 +33,21 @@ Rastreabilidade entre o documento **Regras de Negócio – Agenda de Aulas (App 
 | RN-22 | Sincronia de vagas | `useRealtimeAgendaSync` | Realtime em `class_sessions` | — |
 | Identificação (decisão do produto) | Sem login: nome e celular na primeira reserva, lembrados no aparelho | `domain/identity.ts`, `features/booking/IdentityFields.tsx` | `save_my_identity`; `book_class` → `IDENTITY_REQUIRED` | `identity.test.ts`, `mockAgendaRepository.test.ts`, `agenda.db.test.mjs` |
 
+## Regras configuráveis pelo admin (v0.6.0)
+
+Ficam em `app_settings` (Gestão → Regras). O app lê com `get_public_settings`; o banco aplica as mesmas regras em `book_class`, `cancel_booking` e `join_waitlist`. No front, `domain/rules.ts` recebe esses valores (padrão em `DEFAULT_SETTINGS`).
+
+| Regra | Padrão | Erro no banco |
+| --- | --- | --- |
+| Prazo para cancelar (RN-14) | 2h | `CANCEL_DEADLINE_PASSED` |
+| Semanas visíveis (RN-06) | 2 | `OUT_OF_WINDOW` |
+| Reservas fecham X min antes | 0 | `CLASS_STARTED` |
+| Limite de reservas por dia (por celular) | sem limite | `DAILY_LIMIT_REACHED` |
+| Lista de espera: vaga liberada vira reserva do 1º da fila | desligada | `WAITLIST_DISABLED`, `CLASS_NOT_FULL` |
+| Penalidade: N faltas em X dias bloqueiam por Y dias (só aulas com chamada feita) | desligada | `STUDENT_PENALIZED` |
+| Aluno bloqueado pelo admin | — | `STUDENT_BLOCKED` |
+| Aula cancelada pela academia (feriado ou imprevisto): o aluno vê o motivo em Minhas aulas | — | `CLASS_CANCELLED` |
+
 ## Identificação do aluno (sem login)
 
 Decisão do produto: **o aluno não tem login nem senha**. Só o administrador terá login.
@@ -98,14 +113,14 @@ Erros vindos do servidor (por exemplo, a aula lotou enquanto o aluno confirmava)
 
 Continuam pendentes de decisão. Como o código está hoje:
 
-- **Limite de reservas por dia ou semana:** sem limite (RN-13).
+- **Limite de reservas por dia:** configurável (Gestão → Regras). Por semana: não existe.
 - **Reservas em horários sobrepostos:** permitidas.
-- **Penalidade por falta:** não existe.
-- **Lista de espera:** não existe.
+- **Penalidade por falta:** configurável (desligada por padrão).
+- **Lista de espera:** configurável (desligada por padrão).
 - **Até quando reservar:** até o horário de início.
 - **Plano Básico × Completo:** sem diferença de acesso. `profiles.plan_name` é só informativo.
 - **Lembretes (push/WhatsApp):** não existe.
-- **Prazo de 2h e janela configuráveis:** fixos em `src/domain/policy.ts` **e** no SQL. Altere nos dois.
+- **Prazo e janela:** configuráveis em Gestão → Regras (`app_settings`).
 - **Grade real:** usar `supabase/seed.sql` como modelo.
 - **Mesmo celular em aparelhos diferentes:** cada aparelho é um registro em `profiles`. O admin agrupa pelo celular. Não há bloqueio de reserva duplicada da mesma pessoa em dois aparelhos.
 - **Abuso (pessoa de fora ou robô lotando aulas):** captcha pendente (ver [SUPABASE.md](SUPABASE.md)). O admin poderá cancelar reservas.

@@ -13,6 +13,11 @@
 .adm-detail.show { transform: none; box-shadow: -10px 0 30px rgba(0, 0, 0, .15); }
 
 .adm-content { flex: 1; overflow-y: auto; padding-bottom: 30px; }
+
+/* Área acima das abas inferiores; cada aba ocupa tudo (telas empilhadas por cima). */
+.adm-main { position: relative; flex: 1; min-height: 0; }
+.adm-pane { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+.adm-pane[hidden] { display: none; }
 .adm-content::-webkit-scrollbar { width: 0; }
 
 /* Cabeçalho (mock: header, .pill-admin) */
@@ -21,6 +26,9 @@
 .adm-hello { font-size: 13px; opacity: .7; }
 .adm-header h1 { font-size: 22px; font-weight: 800; margin-top: 2px; }
 .adm-header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.adm-htext { flex: 1; min-width: 0; }
+.adm-htext h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-hback { background: #ffffff17; border: 0; color: #fff; width: 34px; height: 34px; border-radius: 10px; font-size: 20px; line-height: 1; cursor: pointer; flex-shrink: 0; font-family: inherit; }
 .adm-pill { background: var(--brand); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; letter-spacing: .5px; }
 .adm-signout { background: #ffffff17; border: 0; color: #fff; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
 .adm-signout:disabled { opacity: .5; }

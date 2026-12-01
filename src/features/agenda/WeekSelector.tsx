@@ -1,5 +1,4 @@
 import { formatDayMonth, toIsoDate, WEEKDAY_SHORT } from '../../domain/dates'
-import { BOOKING_POLICY } from '../../domain/policy'
 import type { IsoDate } from '../../domain/types'
 import './WeekSelector.css'
 
@@ -10,16 +9,18 @@ interface WeekSelectorProps {
   selectedDate: IsoDate
   /** Dias em que o aluno tem reserva (ponto verde). */
   bookedDates: ReadonlySet<IsoDate>
+  /** RN-06 configurável: quantas semanas o aluno enxerga (Gestão → Regras). */
+  visibleWeeks: number
   onSelectDay: (date: IsoDate) => void
   onChangeWeek: (delta: number) => void
 }
 
 /** Seletor de semana (RN-06) e dias de segunda a sábado. */
-export function WeekSelector({ days, today, weekOffset, selectedDate, bookedDates, onSelectDay, onChangeWeek }: WeekSelectorProps) {
+export function WeekSelector({ days, today, weekOffset, selectedDate, bookedDates, visibleWeeks, onSelectDay, onChangeWeek }: WeekSelectorProps) {
   const first = days[0]
   const last = days[days.length - 1]
   const todayIso = toIsoDate(today)
-  const label = weekOffset === 0 ? 'Esta semana' : 'Próxima semana'
+  const label = weekOffset === 0 ? 'Esta semana' : weekOffset === 1 ? 'Próxima semana' : `Daqui a ${weekOffset} semanas`
 
   return (
     <div className="week">
@@ -31,7 +32,7 @@ export function WeekSelector({ days, today, weekOffset, selectedDate, bookedDate
           {label}
           {first && last && ` · ${formatDayMonth(first)} – ${formatDayMonth(last)}`}
         </span>
-        <button type="button" aria-label="Próxima semana" disabled={weekOffset >= BOOKING_POLICY.visibleWeeks - 1} onClick={() => onChangeWeek(1)}>
+        <button type="button" aria-label="Próxima semana" disabled={weekOffset >= visibleWeeks - 1} onClick={() => onChangeWeek(1)}>
           ›
         </button>
       </div>

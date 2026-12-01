@@ -1,0 +1,6 @@
+/* Ficha do aluno (Alunos → aluno). */
+.mg-kv { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.mg-kv span { color: var(--muted); }
+.mg-list.mg-list-flush { padding: 0; }
+.mg-sheet .mg-sec { padding: 16px 0 8px; }
+.mg-sheet .mg-row { padding-top: 10px; padding-bottom: 10px; }

@@ -86,6 +86,7 @@ button:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
 .btn.book { background: var(--ink); color: #fff; }
 .btn.booked { background: var(--brand); color: #fff; }
 .btn.off { background: #eef0ee; color: #9ca3af; }
+.btn.queue { background: var(--tint-2); color: var(--brand-dark); }
 .btn.ghost { background: #eef0ee; color: var(--ink); }
 .btn.primary { background: var(--brand); color: #fff; }
 .btn.danger { background: var(--ink); color: #fff; }
@@ -116,3 +117,6 @@ button:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
   .btn:not(:disabled):hover { filter: brightness(1.12); }
   .btn.ghost:not(:disabled):hover, .btn.off:hover { filter: none; }
 }
+
+/* Aviso publicado pelo admin (Gestão → Aviso no app). */
+.announce { background: var(--brand); color: #fff; font-size: 13px; font-weight: 600; line-height: 1.4; padding: 10px 16px; }

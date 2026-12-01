@@ -1,4 +1,5 @@
 import type { StudentIdentity } from '../domain/identity'
+import type { PublicSettings } from '../domain/policy'
 import type { Booking, ClassSession, Modality, Student } from '../domain/types'
 
 /**
@@ -43,6 +44,15 @@ export interface AgendaRepository {
 
   /** Cancela uma reserva. RN-14 e RN-15. */
   cancelBooking(bookingId: string): Promise<void>
+
+  /** Regras configuradas pelo admin (prazos, janela, fila) e aviso do topo. Pública. */
+  getSettings(): Promise<PublicSettings>
+
+  /** Entra na fila de uma aula lotada. Devolve a posição (1 = próximo). */
+  joinWaitlist(sessionId: string): Promise<number>
+
+  /** Sai da fila de espera da aula. */
+  leaveWaitlist(sessionId: string): Promise<void>
 
   /**
    * Avisa quando a ocupação das aulas muda por ação de outras pessoas

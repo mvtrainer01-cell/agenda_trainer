@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useServices } from '../app/services'
 import type { StudentIdentity } from '../domain/identity'
+import { DEFAULT_SETTINGS, type PublicSettings } from '../domain/policy'
 import { queryKeys } from './queryKeys'
 
 /** Aluno identificado neste aparelho (`null` até a primeira reserva). */
@@ -27,6 +28,16 @@ export function useClasses() {
 export function useMyBookings() {
   const { repository } = useServices()
   return useQuery({ queryKey: queryKeys.myBookings, queryFn: () => repository.listMyBookings() })
+}
+
+/**
+ * Regras configuradas pelo admin (prazos, janela, fila) e aviso do topo.
+ * Enquanto carrega (ou se falhar), usa os padrões: a tela nunca fica travada.
+ */
+export function useBookingSettings(): PublicSettings {
+  const { repository } = useServices()
+  const query = useQuery({ queryKey: queryKeys.settings, queryFn: () => repository.getSettings(), staleTime: 60_000 })
+  return query.data ?? DEFAULT_SETTINGS
 }
 
 /** Recarrega aulas e reservas (depois de reservar, cancelar ou mudança externa). */
@@ -53,6 +64,25 @@ export function useCancelBooking() {
   const invalidate = useInvalidateAgenda()
   return useMutation({
     mutationFn: (bookingId: string) => repository.cancelBooking(bookingId),
+    onSettled: invalidate,
+  })
+}
+
+/** Fila de espera de aula lotada (devolve a posição). */
+export function useJoinWaitlist() {
+  const { repository } = useServices()
+  const invalidate = useInvalidateAgenda()
+  return useMutation({
+    mutationFn: (sessionId: string) => repository.joinWaitlist(sessionId),
+    onSettled: invalidate,
+  })
+}
+
+export function useLeaveWaitlist() {
+  const { repository } = useServices()
+  const invalidate = useInvalidateAgenda()
+  return useMutation({
+    mutationFn: (sessionId: string) => repository.leaveWaitlist(sessionId),
     onSettled: invalidate,
   })
 }
@@ -89,6 +119,7 @@ export function useRealtimeAgendaSync(): void {
       repository.subscribeToChanges(() => {
         void queryClient.invalidateQueries({ queryKey: queryKeys.classes })
         void queryClient.invalidateQueries({ queryKey: queryKeys.myBookings })
+        void queryClient.invalidateQueries({ queryKey: queryKeys.settings })
       }),
     [repository, queryClient],
   )

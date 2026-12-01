@@ -19,6 +19,8 @@ import { accentStyle } from '../../shared/ui/accent'
 import { LoadError, Loading } from '../../shared/ui/QueryStatus'
 import { useToast } from '../../shared/ui/toastContext'
 import { AddPersonSheet } from './AddPersonSheet'
+import { BookingActionsSheet } from './MoveBookingSheet'
+import { SessionManageSheet } from './SessionManageSheet'
 import './AttendanceScreen.css'
 
 type RosterTab = 'all' | 'here' | 'miss'
@@ -26,6 +28,8 @@ type RosterTab = 'all' | 'here' | 'miss'
 interface AttendanceScreenProps {
   session: AdminSession
   now: Date
+  /** Admin pode cancelar reservas, mover alunos e gerenciar a aula; professor só faz a chamada. */
+  isAdmin: boolean
   onBack: () => void
 }
 
@@ -33,7 +37,7 @@ interface AttendanceScreenProps {
  * Tela 2 do mock: lista de chamada (RN-18) e presença (RN-19).
  * As marcações ficam num rascunho local até "Salvar chamada".
  */
-export function AttendanceScreen({ session, now, onBack }: AttendanceScreenProps) {
+export function AttendanceScreen({ session, now, isAdmin, onBack }: AttendanceScreenProps) {
   const modality = useModalityLookup()(session.modalityId)
   const toast = useToast()
   const rosterQuery = useRoster(session.id)
@@ -45,6 +49,9 @@ export function AttendanceScreen({ session, now, onBack }: AttendanceScreenProps
   const [tab, setTab] = useState<RosterTab>('all')
   const [query, setQuery] = useState('')
   const [addOpen, setAddOpen] = useState(false)
+  // Só admin: gerenciar a aula (6.2, 6.4) e ações na reserva de um aluno (7.2, 7.4).
+  const [manageOpen, setManageOpen] = useState(false)
+  const [actionsFor, setActionsFor] = useState<RosterEntry | null>(null)
 
   const entries = useMemo(() => sortRoster(rosterQuery.data ?? []), [rosterQuery.data])
   const isPresent = (e: RosterEntry) => draft.get(e.id) ?? e.present
@@ -117,10 +124,16 @@ export function AttendanceScreen({ session, now, onBack }: AttendanceScreenProps
     <>
       <div className="adm-dhead" style={accentStyle(modality.color)}>
         <div className="adm-inner">
-          <button type="button" className="adm-back" onClick={handleBack}>
-            ‹ Agenda
-          </button>
-          <br />
+          <div className="adm-dhead-top">
+            <button type="button" className="adm-back" onClick={handleBack}>
+              ‹ Agenda
+            </button>
+            {isAdmin && (
+              <button type="button" className="adm-back" onClick={() => setManageOpen(true)}>
+                Gerenciar aula
+              </button>
+            )}
+          </div>
           <span className="adm-dtag">{modality.name}</span>
           <h2>
             {formatLongDate(parseIsoDate(session.date))} · {session.time}
@@ -128,6 +141,16 @@ export function AttendanceScreen({ session, now, onBack }: AttendanceScreenProps
           <div className="adm-dmeta">
             {joinMeta(`${session.time} – ${computeEndTime(session.time, session.durationMin)}`, session.room)}
           </div>
+          {session.waitlistCount > 0 && (
+            <div className="adm-dmeta">
+              {session.waitlistCount} na fila de espera
+            </div>
+          )}
+          {session.cancelled && (
+            <div className="adm-cancelled" role="status">
+              Aula cancelada{session.cancelReason ? `: ${session.cancelReason}` : ''}
+            </div>
+          )}
         </div>
       </div>
 
@@ -196,6 +219,7 @@ export function AttendanceScreen({ session, now, onBack }: AttendanceScreenProps
                   now={now}
                   onToggle={() => toggle(entry)}
                   onRemove={() => handleRemove(entry)}
+                  onActions={isAdmin && entry.kind === 'booking' ? () => setActionsFor(entry) : undefined}
                 />
               ))
             )}
@@ -211,6 +235,12 @@ export function AttendanceScreen({ session, now, onBack }: AttendanceScreenProps
         </div>
       </div>
 
+      {isAdmin && (
+        <>
+          <SessionManageSheet session={session} open={manageOpen} onClose={() => setManageOpen(false)} />
+          <BookingActionsSheet entry={actionsFor} session={session} now={now} onClose={() => setActionsFor(null)} />
+        </>
+      )}
       <AddPersonSheet session={session} modalityName={modality.name} listed={entries.length} open={addOpen} onClose={() => setAddOpen(false)} onAdded={handleAdded} />
     </>
   )
@@ -230,10 +260,12 @@ interface PersonRowProps {
   now: Date
   onToggle: () => void
   onRemove: () => void
+  /** Só admin, em reservas: abre as ações (cancelar, mover). */
+  onActions?: () => void
 }
 
 /** Linha da chamada: toque marca/desmarca presença (RN-19). */
-function PersonRow({ entry, present, now, onToggle, onRemove }: PersonRowProps) {
+function PersonRow({ entry, present, now, onToggle, onRemove, onActions }: PersonRowProps) {
   const isWalkIn = entry.kind === 'walk_in'
   const phone = entry.phone ? formatPhone(entry.phone) : null
   const meta = isWalkIn
@@ -272,6 +304,20 @@ function PersonRow({ entry, present, now, onToggle, onRemove }: PersonRowProps) 
           }}
         >
           ✕
+        </button>
+      )}
+      {onActions && (
+        <button
+          type="button"
+          className="adm-del"
+          title="Ações da reserva"
+          aria-label={`Ações da reserva de ${entry.fullName}`}
+          onClick={(e) => {
+            e.stopPropagation()
+            onActions()
+          }}
+        >
+          ⋯
         </button>
       )}
       <div className="adm-check" aria-hidden="true">

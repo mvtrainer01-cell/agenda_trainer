@@ -4,19 +4,25 @@
 -- Pode rodar mais de uma vez (idempotente).
 -- =============================================================================
 
-insert into public.modalities (id, name, color, capacity, coach, room, duration_min, sort_order) values
-  ('func', 'Funcional',  '#22c55e', 15, '',            'MV Trainer',        50, 1),
-  ('musc', 'Musculação', '#0a0a0a', 20, '',            'MV Trainer',        60, 2),
-  ('hib',  'Híbrido',    '#15803d', 12, '',            'MV Trainer',        60, 3),
-  ('hiit', 'HIIT',       '#65a30d', 16, '',            'MV Trainer',        45, 4)
+-- Local padrão (o admin cadastra outros em Gestão → Locais).
+insert into public.locations (name) values ('MV Trainer') on conflict do nothing;
+
+insert into public.modalities (id, name, color, capacity, duration_min, sort_order, location_id)
+select v.id, v.name, v.color, v.capacity, v.duration_min, v.sort_order,
+       (select id from public.locations where lower(name) = 'mv trainer')
+from (values
+  ('func', 'Funcional',  '#22c55e', 15, 50, 1),
+  ('musc', 'Musculação', '#0a0a0a', 20, 60, 2),
+  ('hib',  'Híbrido',    '#15803d', 12, 60, 3),
+  ('hiit', 'HIIT',       '#65a30d', 16, 45, 4)
+) as v (id, name, color, capacity, duration_min, sort_order)
 on conflict (id) do update set
   name = excluded.name,
   color = excluded.color,
   capacity = excluded.capacity,
-  coach = excluded.coach,
-  room = excluded.room,
   duration_min = excluded.duration_min,
-  sort_order = excluded.sort_order;
+  sort_order = excluded.sort_order,
+  location_id = excluded.location_id;
 
 -- Segunda a sexta (weekday 1..5)
 insert into public.schedule_templates (weekday, start_time, modality_id)
