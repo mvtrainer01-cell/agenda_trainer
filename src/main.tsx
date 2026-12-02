@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app/App'
+import { watchForAppUpdates } from './app/appUpdate'
 import { registerServiceWorker } from './app/registerServiceWorker'
 import { ServicesContext } from './app/services'
 import { createServices } from './data/createServices'
@@ -21,6 +22,7 @@ const queryClient = new QueryClient({
 
 initInstallPrompt() // antes de tudo: o navegador pode avisar cedo que o app é instalável
 registerServiceWorker() // versão nova publicada → recarrega sozinho
+watchForAppUpdates() // confere /version.json: se mudou, limpa o cache e recarrega
 
 const services = await createServices()
 

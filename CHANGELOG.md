@@ -2,6 +2,15 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.6.2] - 2026-12-02
+
+### Corrigido
+- Versão antiga presa no navegador. Causa: o service worker guardava o `index.html` e respondia toda abertura com essa cópia. Agora:
+  - a página é buscada na rede a cada abertura/refresh (NetworkFirst; cópia só sem internet) e não entra no precache;
+  - cada build publica `/version.json`; o app compara com a versão embutida (ao abrir, ao voltar para a aba e a cada 5 min) e, se mudou, **apaga o cache do app e recarrega** (`src/app/appUpdate.ts`);
+  - `vercel.json`: `no-store` para tudo fora de `/assets`, cache longo (imutável) só para `/assets`;
+  - versões antigas dos arquivos são apagadas ao atualizar (`cleanupOutdatedCaches`).
+
 ## [0.6.1] - 2026-12-01
 
 ### Corrigido
