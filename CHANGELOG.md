@@ -11,6 +11,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 ### Alterado
 - Grade semanal: filtro por modalidade (vale para todos os dias).
 - Removida a tela "Feriados e exceções" da Gestão. Cancelar, reativar e ajustar uma aula continua em Aulas → Gerenciar aula. Fechar um dia inteiro e criar aula extra ficam só no banco (`admin_close_day`, `admin_create_extra_session`).
+- Login: botão de olho para mostrar/esconder a senha (`shared/ui/PasswordInput`), também no primeiro acesso.
 - Removido o "Aviso no app" (tela da Gestão e faixa no topo da agenda). O campo continua no banco, sem uso.
 - Login: botão "Primeiro acesso (tenho um código)" e texto deixando claro que sem código não se entra.
 

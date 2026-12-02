@@ -4,6 +4,7 @@ import { MOCK_ADMIN_CREDENTIALS } from '../../data/mock/mockAdminRepository'
 import { PASSWORD_MIN_LENGTH } from '../../domain/management'
 import { errorMessage } from '../../domain/messages'
 import { useAdminSignIn, useRedeemAccessCode } from '../../queries/adminQueries'
+import { PasswordInput } from '../../shared/ui/PasswordInput'
 import { AdminHeader } from './AdminHeader'
 
 /** Login da equipe (admin e professor). Com código, também faz o primeiro acesso ou a nova senha (1.2, 1.5). */
@@ -47,7 +48,7 @@ function LoginForm({ onExit, onUseCode }: { onExit: () => void; onUseCode: () =>
       <label className="adm-label" htmlFor="adm-password">
         Senha
       </label>
-      <input id="adm-password" className="adm-input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+      <PasswordInput id="adm-password" className="adm-input" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
 
       {signIn.isError && (
         <div className="adm-error" role="alert">
@@ -121,12 +122,12 @@ function AccessCodeForm({ onBack }: { onBack: () => void }) {
       <label className="adm-label" htmlFor="ac-password">
         Nova senha (mínimo {PASSWORD_MIN_LENGTH} caracteres)
       </label>
-      <input id="ac-password" className="adm-input" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+      <PasswordInput id="ac-password" className="adm-input" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
 
       <label className="adm-label" htmlFor="ac-confirm">
         Confirme a senha
       </label>
-      <input id="ac-confirm" className="adm-input" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+      <PasswordInput id="ac-confirm" className="adm-input" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
 
       {(localError || redeem.isError) && (
         <div className="adm-error" role="alert">
