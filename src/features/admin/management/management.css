@@ -24,8 +24,8 @@
 .mg-row { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; position: relative; overflow: hidden; font-family: inherit; color: var(--ink); }
 button.mg-row { cursor: pointer; }
 button.mg-row:active { transform: scale(.99); }
-.mg-row.bar { padding-left: 18px; }
-.mg-row.bar::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
+.mg-row.mg-accent { padding-left: 18px; }
+.mg-row.mg-accent::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
 .mg-row.muted { opacity: .55; }
 .mg-row-main { flex: 1; min-width: 0; }
 .mg-row-main b { font-size: 15px; display: block; overflow: hidden; text-overflow: ellipsis; }

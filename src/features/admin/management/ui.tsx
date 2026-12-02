@@ -55,7 +55,7 @@ interface ListRowProps {
 
 /** Linha de lista. Vira botão quando tem `onClick`. */
 export function ListRow({ title, subtitle, leading, trailing, accent, muted, onClick }: ListRowProps) {
-  const className = `mg-row ${accent ? 'bar' : ''} ${muted ? 'muted' : ''}`
+  const className = `mg-row ${accent ? 'mg-accent' : ''} ${muted ? 'muted' : ''}`
   const style = accent ? ({ '--c': accent } as React.CSSProperties) : undefined
   const content = (
     <>
