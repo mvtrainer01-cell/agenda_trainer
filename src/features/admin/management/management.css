@@ -7,6 +7,7 @@
 
 .mg-sec { padding: 16px 20px 8px; font-size: 13px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .mg-list { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+.mg-list > .mg-seg + .mg-seg { margin-top: 2px; }
 
 .mg-note { margin: 14px 16px 0; font-size: 12px; line-height: 1.5; color: var(--brand-dark); background: var(--tint); border: 1px solid var(--tint-line); border-radius: 12px; padding: 10px 12px; }
 .mg-note.warn { background: #fffbeb; border-color: #fde68a; color: #78350f; }
@@ -21,7 +22,7 @@
 .mg-tile small { font-size: 12px; color: var(--muted); line-height: 1.35; }
 
 /* Linhas */
-.mg-row { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; position: relative; overflow: hidden; font-family: inherit; color: var(--ink); }
+.mg-row { flex-shrink: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; position: relative; overflow: hidden; font-family: inherit; color: var(--ink); }
 button.mg-row { cursor: pointer; }
 button.mg-row:active { transform: scale(.99); }
 .mg-row.mg-accent { padding-left: 18px; }

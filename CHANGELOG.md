@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.6.1] - 2026-12-01
+
+### Corrigido
+- Cards das listas da gestão cortados: a classe `.bar` colidia com a barra de ocupação do app do aluno (agora `mg-accent`).
+- O app passa a se atualizar sozinho quando sai uma versão nova (antes o navegador mostrava a versão em cache até a visita seguinte). Confere atualizações a cada 30 min enquanto está aberto.
+
+### Alterado
+- Grade semanal: filtro por modalidade (vale para todos os dias).
+- Removida a tela "Feriados e exceções" da Gestão. Cancelar, reativar e ajustar uma aula continua em Aulas → Gerenciar aula. Fechar um dia inteiro e criar aula extra ficam só no banco (`admin_close_day`, `admin_create_extra_session`).
+- Login: botão "Primeiro acesso (tenho um código)" e texto deixando claro que sem código não se entra.
+
 ## [0.6.0] - 2026-12-01
 
 Gestão completa pelo administrador ([docs/ADMIN-GESTAO.md](docs/ADMIN-GESTAO.md)).

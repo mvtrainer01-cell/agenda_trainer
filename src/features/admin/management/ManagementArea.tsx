@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react'
 import { AdminHeader } from '../AdminHeader'
 import { AnnouncementScreen } from './AnnouncementScreen'
 import { AuditScreen } from './AuditScreen'
-import { ExceptionsScreen } from './ExceptionsScreen'
 import { LocationsScreen } from './LocationsScreen'
 import { ModalitiesScreen } from './ModalitiesScreen'
 import { ReportsScreen } from './ReportsScreen'
@@ -16,7 +15,6 @@ export type ManagementScreenId =
   | 'locations'
   | 'modalities'
   | 'schedule'
-  | 'exceptions'
   | 'settings'
   | 'reports'
   | 'announcement'
@@ -37,7 +35,6 @@ const STRUCTURE: readonly Tile[] = [
 ]
 
 const OPERATION: readonly Tile[] = [
-  { id: 'exceptions', icon: '⛔', title: 'Feriados e exceções', description: 'Fechar dia, cancelar ou criar aula' },
   { id: 'settings', icon: '⚙️', title: 'Regras', description: 'Prazos, janela, fila, faltas' },
   { id: 'announcement', icon: '📢', title: 'Aviso no app', description: 'Mensagem no topo da agenda' },
   { id: 'reports', icon: '📊', title: 'Relatórios', description: 'Ocupação, presença e planilha' },
@@ -50,7 +47,6 @@ const SCREENS: Record<ManagementScreenId, (props: { onBack: () => void }) => Rea
   locations: LocationsScreen,
   modalities: ModalitiesScreen,
   schedule: ScheduleScreen,
-  exceptions: ExceptionsScreen,
   settings: SettingsScreen,
   reports: ReportsScreen,
   announcement: AnnouncementScreen,

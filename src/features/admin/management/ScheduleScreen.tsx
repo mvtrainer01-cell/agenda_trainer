@@ -34,12 +34,17 @@ function todayWeekday(): Weekday {
 
 type Editing = ScheduleTemplate | 'new' | null
 
+/** Valor do filtro "todas as modalidades". */
+const ALL = 'all'
+
 export function ScheduleScreen({ onBack }: { onBack: () => void }) {
   const templates = useTemplates()
   const modalities = useModalityConfigs()
   const locations = useLocations()
   const staff = useStaff()
   const [weekday, setWeekday] = useState<Weekday>(todayWeekday)
+  // Filtro por modalidade: continua ao trocar de dia (ex.: ver só Musculação na semana).
+  const [modalityFilter, setModalityFilter] = useState<string>(ALL)
   const [editing, setEditing] = useState<Editing>(null)
 
   const modalityList = modalities.data ?? []
@@ -50,8 +55,13 @@ export function ScheduleScreen({ onBack }: { onBack: () => void }) {
     <MgmtScreen title="Grade semanal" onBack={onBack}>
       <QueryView query={templates}>
         {(list) => {
-          const count = (d: Weekday) => list.filter((t) => t.weekday === d).length
-          const ofDay = list.filter((t) => t.weekday === weekday).sort((a, b) => a.startTime.localeCompare(b.startTime))
+          const matches = (t: ScheduleTemplate) => modalityFilter === ALL || t.modalityId === modalityFilter
+          const count = (d: Weekday) => list.filter((t) => t.weekday === d && matches(t)).length
+          const ofDay = list.filter((t) => t.weekday === weekday && matches(t)).sort((a, b) => a.startTime.localeCompare(b.startTime))
+          const filterOptions = [
+            { value: ALL, label: 'Todas' },
+            ...modalityList.filter((m) => list.some((t) => t.modalityId === m.id)).map((m) => ({ value: m.id, label: m.name, color: m.color })),
+          ]
           return (
             <>
               <div className="mg-list" style={{ marginTop: 14 }}>
@@ -61,6 +71,9 @@ export function ScheduleScreen({ onBack }: { onBack: () => void }) {
                   value={weekday}
                   onChange={setWeekday}
                 />
+                {filterOptions.length > 2 && (
+                  <Segmented label="Filtrar por modalidade" options={filterOptions} value={modalityFilter} onChange={setModalityFilter} />
+                )}
               </div>
               <div className="mg-sec">
                 <span>
@@ -71,7 +84,7 @@ export function ScheduleScreen({ onBack }: { onBack: () => void }) {
                 </button>
               </div>
               <div className="mg-list">
-                {ofDay.length === 0 && <Note>Nenhum horário neste dia.</Note>}
+                {ofDay.length === 0 && <Note>{modalityFilter === ALL ? 'Nenhum horário neste dia.' : 'Nenhum horário desta modalidade neste dia.'}</Note>}
                 {ofDay.map((t) => (
                   <TemplateRow key={t.id} template={t} modalities={modalityList} locations={locationList} members={members} onOpen={() => setEditing(t)} />
                 ))}
@@ -211,7 +224,7 @@ function TemplateForm({ template, defaultWeekday, modalities, locations, members
   return (
     <div className="mg-sheet">
       <h3>{template ? 'Editar horário' : 'Novo horário'}</h3>
-      <p className="mg-sub">Repete toda semana. Para uma aula só, use "Feriados e exceções" → aula extra.</p>
+      <p className="mg-sub">Repete toda semana. Para mudar uma aula só, abra a aula em Aulas → Gerenciar aula.</p>
       <Field label="Dia da semana">
         <Segmented label="Dia da semana" options={WEEKDAYS.map((d) => ({ value: d.value, label: d.short }))} value={weekday} onChange={setWeekday} />
       </Field>

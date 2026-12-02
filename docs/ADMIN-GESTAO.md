@@ -1,6 +1,6 @@
 # Gestão pelo administrador: levantamento
 
-> **Status: implementado na v0.6.0**, exceto 10.5 (lembrete por WhatsApp, depende de um provedor pago) e 1.6 (professor vê só as próprias aulas: hoje vê todas). Mockup original: [`docs/mockups/admin-gestao.html`](mockups/admin-gestao.html).
+> **Status: implementado na v0.6.0.** Na v0.6.1 a tela "Feriados e exceções" saiu do menu a pedido do produto: cancelar/ajustar uma aula fica em Aulas → Gerenciar aula; fechar dia e aula extra existem só no banco. Fora do escopo: exceto 10.5 (lembrete por WhatsApp, depende de um provedor pago) e 1.6 (professor vê só as próprias aulas: hoje vê todas). Mockup original: [`docs/mockups/admin-gestao.html`](mockups/admin-gestao.html).
 >
 > - Banco: [`supabase/migrations/20261201000000_admin_management.sql`](../supabase/migrations/20261201000000_admin_management.sql), testes em [`supabase/tests/management.db.test.mjs`](../supabase/tests/management.db.test.mjs).
 > - Front: `src/domain/management.ts`, `src/data/AdminManagementRepository.ts`, `src/queries/managementQueries.ts`, telas em `src/features/admin/management/`.
