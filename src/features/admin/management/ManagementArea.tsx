@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react'
 import { AdminHeader } from '../AdminHeader'
-import { AnnouncementScreen } from './AnnouncementScreen'
 import { AuditScreen } from './AuditScreen'
 import { LocationsScreen } from './LocationsScreen'
 import { ModalitiesScreen } from './ModalitiesScreen'
@@ -17,7 +16,6 @@ export type ManagementScreenId =
   | 'schedule'
   | 'settings'
   | 'reports'
-  | 'announcement'
   | 'audit'
 
 interface Tile {
@@ -36,7 +34,6 @@ const STRUCTURE: readonly Tile[] = [
 
 const OPERATION: readonly Tile[] = [
   { id: 'settings', icon: '⚙️', title: 'Regras', description: 'Prazos, janela, fila, faltas' },
-  { id: 'announcement', icon: '📢', title: 'Aviso no app', description: 'Mensagem no topo da agenda' },
   { id: 'reports', icon: '📊', title: 'Relatórios', description: 'Ocupação, presença e planilha' },
   { id: 'audit', icon: '🕘', title: 'Histórico', description: 'Quem alterou o quê' },
 ]
@@ -49,7 +46,6 @@ const SCREENS: Record<ManagementScreenId, (props: { onBack: () => void }) => Rea
   schedule: ScheduleScreen,
   settings: SettingsScreen,
   reports: ReportsScreen,
-  announcement: AnnouncementScreen,
   audit: AuditScreen,
 }
 

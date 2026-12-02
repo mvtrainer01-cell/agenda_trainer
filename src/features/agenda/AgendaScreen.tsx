@@ -51,11 +51,6 @@ export function AgendaScreen({ now, view, onSelectDay, onSelectFilter, onChangeW
 
   return (
     <>
-      {settings.announcement && (
-        <div className="announce" role="status">
-          📢 {settings.announcement}
-        </div>
-      )}
       <WeekSelector
         days={days}
         today={today}
