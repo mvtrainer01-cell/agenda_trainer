@@ -59,7 +59,7 @@ function LoginForm({ onExit, onUseCode }: { onExit: () => void; onUseCode: () =>
         {signIn.isPending ? 'Entrando…' : 'Entrar'}
       </button>
       <button className="adm-btn ghost block" type="button" onClick={onUseCode}>
-        Primeiro acesso ou nova senha
+        Primeiro acesso (tenho um código)
       </button>
       <button className="adm-btn ghost block" type="button" onClick={onExit}>
         ‹ Voltar para a agenda
@@ -95,7 +95,9 @@ function AccessCodeForm({ onBack }: { onBack: () => void }) {
 
   return (
     <form className="adm-inner adm-login" onSubmit={handleSubmit} noValidate>
-      <p className="adm-login-intro">Use o código que o administrador gerou para você. Ele serve para criar sua senha no primeiro acesso ou para trocar a senha.</p>
+      <p className="adm-login-intro">
+        Só para quem recebeu um código do administrador. Use o mesmo e-mail que ele cadastrou e crie sua senha. Sem código, não é possível entrar.
+      </p>
 
       <label className="adm-label" htmlFor="ac-email">
         E-mail
