@@ -1,7 +1,7 @@
 {
   "name": "mv_agenda",
   "private": true,
-  "version": "0.6.2",
+  "version": "0.6.3",
   "engines": {
     "node": ">=22"
   },
@@ -15,7 +15,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:db": "node supabase/tests/agenda.db.test.mjs",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run test:db"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run test:db",
+    "deploy": "npm run build && wrangler pages deploy --branch main --commit-dirty=true"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
@@ -33,6 +34,7 @@
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
   }
 }

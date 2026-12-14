@@ -10,7 +10,7 @@ A interface reproduz o mock "Agenda academia", e as regras seguem o documento **
 | **Layout** | Celular: mobile first, com etiqueta "Baixar app" (PWA). Computador (≥ 900px): layout de site. |
 | **Stack** | React 19 · TypeScript 7 (estrito) · Vite 8 · TanStack Query 5 · vite-plugin-pwa · Supabase |
 | **Testes** | Vitest (regras e repositório) + PGlite (migração e regras do banco) |
-| **Deploy** | Vercel (site estático) |
+| **Deploy** | Cloudflare Pages · https://mvagenda.pages.dev · ver [DEPLOY](docs/DEPLOY.md) |
 
 ## Começando
 
@@ -71,7 +71,8 @@ docs/            Documentação técnica
 
 - [Arquitetura](docs/ARQUITETURA.md): camadas, fluxo de dados e decisões técnicas.
 - [Regras de negócio no código](docs/REGRAS-DE-NEGOCIO.md): onde cada RN está implementada e testada, e as diferenças em relação ao mock.
-- [Supabase](docs/SUPABASE.md): como criar o banco, ligar o app e publicar na Vercel.
+- [Supabase](docs/SUPABASE.md): como criar o banco e ligar o app.
+- [Deploy](docs/DEPLOY.md): como publicar no Cloudflare (`npm run deploy`).
 - [Padrões de código](docs/PADROES-DE-CODIGO.md): protocolo de desenvolvimento e checklist de PR.
 - [CHANGELOG](CHANGELOG.md): o que mudou em cada versão.
 
@@ -81,7 +82,7 @@ No celular aparece a etiqueta **"Baixar app"** no cabeçalho:
 - **Android (Chrome):** abre a instalação nativa.
 - **iPhone:** mostra o passo a passo do Safari. A Apple não permite instalar por botão.
 
-A instalação nativa só existe em **HTTPS** (ou `localhost`). Testando pelo IP da rede local (`http://192.168...`), a etiqueta mostra o passo a passo, e o celular pode não oferecer "Instalar app". Para testar a instalação de verdade, use o deploy na Vercel.
+A instalação nativa só existe em **HTTPS** (ou `localhost`). Testando pelo IP da rede local (`http://192.168...`), a etiqueta mostra o passo a passo, e o celular pode não oferecer "Instalar app". Para testar a instalação de verdade, use o endereço publicado (ver [DEPLOY](docs/DEPLOY.md)).
 
 ## Solução de problemas
 

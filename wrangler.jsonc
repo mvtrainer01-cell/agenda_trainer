@@ -1,0 +1,10 @@
+// Hospedagem no Cloudflare Pages: https://mvagenda.pages.dev. Ver docs/DEPLOY.md.
+// Só arquivos estáticos: o build do Vite (`dist`). O banco continua no Supabase.
+// Sem 404.html, o Pages devolve o index.html em qualquer caminho (ex.: /admin).
+// Regras de cache: public/_headers (copiado para dist/ no build).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "mvagenda",
+  "compatibility_date": "2026-11-01",
+  "pages_build_output_dir": "./dist"
+}

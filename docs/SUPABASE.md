@@ -13,8 +13,8 @@ Para o link publicado funcionar de verdade (sem dados de teste):
 | 3 | Supabase → Authentication → Users | Criar o admin (e-mail + senha forte, *Auto Confirm User*) | Painel |
 | 4 | Supabase → SQL Editor | Aplicar as migrações que faltarem, em ordem (seção 2), e inserir o admin em `staff` (passo 3.2) | Gestão → Equipe abre no painel |
 | 4b | Supabase → Authentication → Sign In / Providers → Email | **Confirm email desligado** (o professor entra logo após criar a senha com o código) | `GET /auth/v1/settings` devolve `"mailer_autoconfirm": true` |
-| 5 | Vercel → Settings → Environment Variables (Production) | `VITE_DATA_SOURCE=supabase`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | `vercel env pull --environment=production` |
-| 6 | Vercel | Novo deploy **depois** de mudar variáveis (o Vite grava os valores no build) | O JavaScript publicado contém `ivtvkjencpxdavyugrtu` |
+| 5 | `.env.production.local` na máquina que faz o deploy ([DEPLOY](DEPLOY.md)) | `VITE_DATA_SOURCE=supabase`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | Arquivo existe e o git o ignora |
+| 6 | `npm run deploy` (Cloudflare Pages) | Novo deploy **depois** de mudar variáveis (o Vite grava os valores no build) | O JavaScript publicado contém `ivtvkjencpxdavyugrtu` |
 | 7 | App publicado | Reservar uma aula, cancelar, entrar no `/admin` e abrir a chamada | Reserva aparece em `admin_bookings` |
 
 Pendente antes de divulgar amplamente: captcha nas sessões anônimas (passo 3, item 2).
@@ -115,14 +115,11 @@ Rode `npm run dev`. A agenda deve abrir direto, e a primeira reserva pede nome e
 
 A migração já adiciona `class_sessions` à publicação `supabase_realtime`. Confira em **Database → Publications** se a tabela aparece marcada.
 
-## 6. Publicar na Vercel
+## 6. Publicar
 
-1. Suba o repositório no GitHub.
-2. Na Vercel: **Add New → Project**, importe o repositório. O framework **Vite** é detectado sozinho (build `npm run build`, saída `dist`).
-3. Em **Settings → Environment Variables**, cadastre as três variáveis do passo 4.
-4. Faça o deploy. Cada push na branch principal publica de novo.
+O site fica no Cloudflare. O passo a passo, as variáveis do build e as regras de cache estão em [DEPLOY.md](DEPLOY.md).
 
-O app é uma única página com duas rotas (`/` e `/admin`). O [`vercel.json`](../vercel.json) devolve o `index.html` para qualquer caminho, então abrir `/admin` direto (ou recarregar a página) funciona.
+O app é uma única página com duas rotas (`/` e `/admin`). O Cloudflare Pages devolve o `index.html` para qualquer caminho, então abrir `/admin` direto (ou recarregar a página) funciona.
 
 ## 7. Tipos gerados (opcional, recomendado)
 

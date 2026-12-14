@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react'
  * - `/`      → app do aluno (sem login);
  * - `/admin` → painel do administrador (único com login).
  * Usar URL permite salvar o painel nos favoritos e usar o "voltar" do navegador.
- * Em produção, `vercel.json` devolve o index.html para qualquer caminho.
+ * Em produção, o Cloudflare Pages devolve o index.html para qualquer caminho.
  */
 export type Route = 'student' | 'admin'
 

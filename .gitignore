@@ -36,6 +36,7 @@ supabase/.temp
 supabase/.branches
 
 .vercel
+.wrangler
 .env*
 
 # Claude Code: configurações pessoais (não versionar)

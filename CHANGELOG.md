@@ -2,6 +2,19 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.6.3] - 2026-12-02
+
+### Alterado
+- Hospedagem passa da Vercel para o **Cloudflare Pages**. Endereço: **https://mvagenda.pages.dev**. Passo a passo em [docs/DEPLOY.md](docs/DEPLOY.md).
+  - `wrangler.jsonc`: projeto `mvagenda`, publica `dist/`; o Pages devolve o `index.html` em qualquer caminho (`/admin`);
+  - `public/_headers`: mesmas regras de cache do `vercel.json` (`no-store` fora de `/assets`, cache imutável em `/assets`);
+  - `npm run deploy` = build + `wrangler pages deploy --branch main`. As variáveis do build ficam em `.env.production.local` (ignorado pelo git).
+- A Vercel continua no ar por enquanto (`vercel.json` mantido) até o endereço novo ser divulgado.
+
+### Adicionado
+- `supabase/scripts/limpar_aulas.sql`: apaga aulas, grade, modalidades, locais, reservas e alunos, mantendo a equipe do painel. Roda no SQL Editor.
+- `supabase/scripts/grade_mv_trainer.sql`: grade real da MV Trainer (local MV Trainer; Funcional, Funcional Soccer, Musculação e HIIT) e geração das aulas. Pode rodar mais de uma vez.
+
 ## [0.6.2] - 2026-12-02
 
 ### Corrigido
