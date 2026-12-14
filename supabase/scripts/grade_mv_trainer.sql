@@ -3,6 +3,8 @@
 --
 -- Cria o local "MV Trainer", as 4 modalidades e os horários fixos da semana,
 -- e já gera as aulas da janela de agendamento.
+-- Segunda a sexta: Funcional, Funcional Soccer e Musculação. Sábado: só HIIT.
+-- Domingo: sem aula.
 -- Pode rodar mais de uma vez: o que já existe não é duplicado.
 --
 -- Como rodar: Supabase → SQL Editor → cole tudo → Run.
@@ -46,8 +48,8 @@ from (
   -- Funcional: 19h segunda, quarta e sexta
   select d, '19:00', 'func' from unnest(array[1,3,5]) d
   union all
-  -- Funcional Soccer: 09h todos os dias
-  select d, '09:00', 'soccer' from unnest(array[1,2,3,4,5,6,7]) d
+  -- Funcional Soccer: 09h todos os dias úteis (segunda a sexta)
+  select d, '09:00', 'soccer' from unnest(array[1,2,3,4,5]) d
   union all
   -- Funcional Soccer: 18h segunda, quarta e sexta
   select d, '18:00', 'soccer' from unnest(array[1,3,5]) d
@@ -71,7 +73,7 @@ select public.ensure_class_sessions(public.booking_window_start(), public.bookin
 
 commit;
 
--- Conferência: horários por modalidade (esperado: Funcional 35, Soccer 12, Musculação 55, HIIT 2)
+-- Conferência: horários por modalidade (esperado: Funcional 35, Soccer 10, Musculação 55, HIIT 2)
 select m.name as modalidade, m.capacity as vagas, m.duration_min as minutos, m.color as cor,
        count(t.id) as horarios_na_grade,
        (select count(*) from public.class_sessions s where s.modality_id = m.id) as aulas_geradas
