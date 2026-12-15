@@ -126,6 +126,9 @@ export async function runManagementTests({ db, check, as, expectError, adminSess
 
   // --- Regras configuráveis + aviso ------------------------------------------------
   await expectError('regra fora do limite', `select public.admin_update_settings('{"cancel_deadline_hours": 99}')`, 'INVALID_VALUE')
+  await expectError('prazo só em meias horas', `select public.admin_update_settings('{"cancel_deadline_hours": 0.25}')`, 'INVALID_VALUE')
+  await db.query(`select public.admin_update_settings('{"cancel_deadline_hours": 1.5}')`)
+  check('prazo de 1h30 para cancelar', Number((await val('select public.get_public_settings()')).cancel_deadline_hours) === 1.5)
   await db.query(`select public.admin_update_settings('{"cancel_deadline_hours": 0, "waitlist_enabled": true, "announcement_text": "Fechado dia 25/12", "announcement_until": null}')`)
   const pub = await val('select public.get_public_settings()')
   check('regras públicas com aviso', pub.cancel_deadline_hours === 0 && pub.waitlist_enabled === true && pub.announcement === 'Fechado dia 25/12')

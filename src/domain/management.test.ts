@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { combineDateTime } from './dates'
-import { attendanceRate, auditLabel, clampSetting, isValidEmail, occupancy, toCsv, weekdayLabel, type ExportRow } from './management'
+import { attendanceRate, auditLabel, clampSetting, formatHours, isValidEmail, occupancy, toCsv, weekdayLabel, type ExportRow } from './management'
 import { DEFAULT_SETTINGS } from './policy'
 import { canCancel, getBookingWindow, getClassStatus } from './rules'
 import type { ClassSession } from './types'
@@ -32,6 +32,15 @@ describe('gestão: regras puras', () => {
     expect(clampSetting('cancelDeadlineHours', 99)).toBe(48)
     expect(clampSetting('bookingWindowWeeks', 0)).toBe(1)
     expect(clampSetting('penaltyAbsences', 2.6)).toBe(3)
+    expect(clampSetting('cancelDeadlineHours', 1.4)).toBe(1.5)
+    expect(clampSetting('bookingCutoffMinutes', 12)).toBe(10)
+  })
+
+  it('prazo em horas como texto', () => {
+    expect(formatHours(0.5)).toBe('30 min')
+    expect(formatHours(1)).toBe('1h')
+    expect(formatHours(1.5)).toBe('1h30')
+    expect(formatHours(24)).toBe('24h')
   })
 
   it('presença e ocupação', () => {

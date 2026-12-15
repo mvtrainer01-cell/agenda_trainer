@@ -2,6 +2,14 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.6.4] - 2026-12-15
+
+### Alterado
+- **Prazo para cancelar** em meias horas (30 min, 1h, 1h30... até 48h). O botão anda de 30 em 30 min e o aluno vê "até 1h30 antes do início". Migração `20261215000001_cancel_deadline_half_hours.sql` (`cancel_deadline_hours` vira `numeric(4,1)`, só múltiplos de 0,5).
+
+### Corrigido
+- **Salvar regras** dava "Algo deu errado" com a lista de espera desligada: o Supabase recusa `DELETE` sem `WHERE` (pg_safeupdate). Migração `20261215000000_fix_settings_safeupdate.sql`.
+
 ## [0.6.3] - 2026-12-02
 
 ### Alterado

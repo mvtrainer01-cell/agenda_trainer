@@ -1,4 +1,5 @@
 import { BookingError, type BookingErrorCode } from './errors'
+import { formatHours } from './management'
 
 /** Mensagens do sistema (seção "Mensagens do sistema" das regras). */
 export const MESSAGES = {
@@ -6,7 +7,7 @@ export const MESSAGES = {
   bookingCancelled: 'Reserva cancelada. A vaga foi liberada.',
   cancelDeadlinePassed: 'Prazo de cancelamento encerrado.',
   cancelDeadline: (hours: number) =>
-    hours > 0 ? `Cancelamento permitido até ${hours}h antes do início.` : 'Cancelamento permitido até o início da aula.',
+    hours > 0 ? `Cancelamento permitido até ${formatHours(hours)} antes do início.` : 'Cancelamento permitido até o início da aula.',
   waitlistJoined: (position: number) => `Você entrou na fila (${position}º). Se abrir vaga, a reserva é automática.`,
   waitlistLeft: 'Você saiu da fila de espera.',
   identityForgotten: 'Pronto. Na próxima reserva, informe seu nome e celular.',

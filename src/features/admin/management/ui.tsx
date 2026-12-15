@@ -126,22 +126,23 @@ export function SettingRow({ title, description, children }: { title: string; de
   )
 }
 
-/** − valor + (inteiros, com limites). */
-export function Stepper({ value, min, max, onChange, format = String, label }: {
+/** − valor + (de `step` em `step`, com limites). */
+export function Stepper({ value, min, max, onChange, format = String, label, step = 1 }: {
   value: number
   min: number
   max: number
   onChange: (value: number) => void
   format?: (value: number) => string
   label: string
+  step?: number
 }) {
   return (
     <div className="mg-stepper" role="group" aria-label={label}>
-      <button type="button" aria-label={`Diminuir ${label}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - 1))}>
+      <button type="button" aria-label={`Diminuir ${label}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}>
         −
       </button>
       <span aria-live="polite">{format(value)}</span>
-      <button type="button" aria-label={`Aumentar ${label}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + 1))}>
+      <button type="button" aria-label={`Aumentar ${label}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}>
         +
       </button>
     </div>

@@ -4,7 +4,7 @@
  * (book_class, cancel_booking) e recusa valores fora das faixas.
  */
 import { useState } from 'react'
-import { SETTINGS_RANGES, type AppSettings } from '../../../domain/management'
+import { formatHours, SETTINGS_RANGES, SETTINGS_STEPS, type AppSettings } from '../../../domain/management'
 import { useAppSettings, useUpdateSettings } from '../../../queries/managementQueries'
 import { useToast } from '../../../shared/ui/toastContext'
 import { FormError, MgmtScreen, Note, QueryView, SectionTitle, SettingRow, SheetActions, Stepper, Switch } from './ui'
@@ -24,9 +24,6 @@ const RULE_KEYS = [
 ] as const satisfies readonly (keyof AppSettings)[]
 type RuleKey = (typeof RULE_KEYS)[number]
 
-/** Reservas fecham de 5 em 5 minutos. */
-const CUTOFF_STEP = 5
-
 export function SettingsScreen({ onBack }: { onBack: () => void }) {
   const settings = useAppSettings()
   return (
@@ -37,7 +34,7 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
   )
 }
 
-const hours = (v: number) => (v === 0 ? 'Início' : `${v}h`)
+const hours = (v: number) => (v === 0 ? 'Início' : formatHours(v))
 const weeks = (v: number) => `${v} sem`
 const minutes = (v: number) => (v === 0 ? 'Início' : `${v} min`)
 const perDay = (v: number) => (v === 0 ? 'Livre' : String(v))
@@ -57,12 +54,18 @@ function SettingsForm({ saved }: { saved: AppSettings }) {
     update.mutate(changes, { onSuccess: () => toast('Regras salvas') })
   }
 
-  /** Stepper com os limites do banco (SETTINGS_RANGES). */
+  /** Stepper com os limites e o passo do banco (SETTINGS_RANGES, SETTINGS_STEPS). */
   const stepper = (key: keyof typeof SETTINGS_RANGES, label: string, format: (v: number) => string) => (
-    <Stepper label={label} value={draft[key]} min={SETTINGS_RANGES[key].min} max={SETTINGS_RANGES[key].max} format={format} onChange={(v) => set(key, v)} />
+    <Stepper
+      label={label}
+      value={draft[key]}
+      min={SETTINGS_RANGES[key].min}
+      max={SETTINGS_RANGES[key].max}
+      step={SETTINGS_STEPS[key]}
+      format={format}
+      onChange={(v) => set(key, v)}
+    />
   )
-
-  const cutoff = SETTINGS_RANGES.bookingCutoffMinutes
 
   return (
     <>
@@ -75,17 +78,7 @@ function SettingsForm({ saved }: { saved: AppSettings }) {
           {stepper('bookingWindowWeeks', 'semanas visíveis', weeks)}
         </SettingRow>
         <SettingRow title="Reservas fecham antes" description="Minutos antes do início em que a aula para de aceitar reservas. 'Início' = até começar.">
-          <Stepper
-            label="minutos antes do início"
-            value={draft.bookingCutoffMinutes}
-            min={cutoff.min}
-            max={cutoff.max}
-            format={minutes}
-            onChange={(v) => {
-              const step = v > draft.bookingCutoffMinutes ? CUTOFF_STEP : -CUTOFF_STEP
-              set('bookingCutoffMinutes', Math.min(cutoff.max, Math.max(cutoff.min, draft.bookingCutoffMinutes + step)))
-            }}
-          />
+          {stepper('bookingCutoffMinutes', 'minutos antes do início', minutes)}
         </SettingRow>
         <SettingRow title="Limite de reservas por dia" description="Quantas aulas o mesmo aluno pode reservar no mesmo dia. 'Livre' = sem limite.">
           {stepper('maxBookingsPerDay', 'limite por dia', perDay)}

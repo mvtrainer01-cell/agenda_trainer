@@ -259,9 +259,25 @@ export const SETTINGS_RANGES = {
   penaltyBlockDays: { min: 1, max: 60 },
 } as const satisfies Partial<Record<keyof AppSettings, { min: number; max: number }>>
 
+/** Passo de cada regra (padrão 1). O prazo para cancelar anda de 30 em 30 min. */
+export const SETTINGS_STEPS: Partial<Record<keyof typeof SETTINGS_RANGES, number>> = {
+  cancelDeadlineHours: 0.5,
+  bookingCutoffMinutes: 5,
+}
+
 export function clampSetting(key: keyof typeof SETTINGS_RANGES, value: number): number {
   const { min, max } = SETTINGS_RANGES[key]
-  return Math.min(max, Math.max(min, Math.round(value)))
+  const step = SETTINGS_STEPS[key] ?? 1
+  return Math.min(max, Math.max(min, Math.round(value / step) * step))
+}
+
+/** Horas como texto curto: 0,5 → "30 min", 1 → "1h", 1,5 → "1h30". */
+export function formatHours(hours: number): string {
+  const total = Math.round(hours * 60)
+  const h = Math.floor(total / 60)
+  const m = total % 60
+  if (h === 0) return `${m} min`
+  return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, '0')}`
 }
 
 // ---------------------------------------------------------------------------
