@@ -1,6 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { computeEndTime, formatLongDate, parseIsoDate } from '../../domain/dates'
-import { formatPhone, isSameIdentity, validateIdentity, type IdentityField, type StudentIdentity } from '../../domain/identity'
+import {
+  formatPhone,
+  isSameIdentity,
+  isValidPhone,
+  normalizePhone,
+  validateIdentity,
+  type IdentityField,
+  type StudentIdentity,
+} from '../../domain/identity'
 import { errorMessage, MESSAGES } from '../../domain/messages'
 import { canCancel, seatsLeft } from '../../domain/rules'
 import type { ClassSession, Modality, Student } from '../../domain/types'
@@ -11,6 +19,7 @@ import {
   useClasses,
   useJoinWaitlist,
   useLeaveWaitlist,
+  usePhoneRegistered,
   useSaveIdentity,
   useStudent,
 } from '../../queries/agendaQueries'
@@ -91,7 +100,7 @@ function SheetContent({ session, now, onClose }: { session: ClassSession; now: D
   )
 }
 
-const EMPTY_IDENTITY: StudentIdentity = { fullName: '', phone: '' }
+const EMPTY_IDENTITY: StudentIdentity = { fullName: '', phone: '', studentType: null }
 
 const toFormValue = (student: Student): StudentIdentity => ({ fullName: student.fullName, phone: formatPhone(student.phone) })
 
@@ -118,6 +127,25 @@ function BookForm({ session, modality, date, waitlist, onClose }: {
   const [errors, setErrors] = useState<Partial<Record<IdentityField, string>>>({})
 
   const askIdentity = student === null || editing
+
+  // Primeiro acesso neste aparelho: com celular ainda não cadastrado, pede
+  // "Aula experimental" ou "Já sou aluno". Celular conhecido não vê as opções.
+  const firstAccess = student === null
+  const typedPhone = normalizePhone(form.phone)
+  const phoneCheck = usePhoneRegistered(firstAccess && isValidPhone(typedPhone) ? typedPhone : null)
+  const askType = firstAccess && phoneCheck.registered !== true
+
+  /** Na hora de confirmar: confere o celular de novo (a tela pode não ter terminado de checar). */
+  async function needsType(): Promise<boolean> {
+    if (!firstAccess) return false
+    if (!isValidPhone(typedPhone)) return askType
+    try {
+      return !(await phoneCheck.check(typedPhone))
+    } catch {
+      return true // sem resposta do servidor: melhor perguntar
+    }
+  }
+
   const busy = saveIdentity.isPending || book.isPending || join.isPending
 
   function startEditing(current: Student) {
@@ -130,7 +158,7 @@ function BookForm({ session, modality, date, waitlist, onClose }: {
     if (busy || studentQuery.isPending) return
 
     if (askIdentity) {
-      const result = validateIdentity(form)
+      const result = validateIdentity(form, { requireType: await needsType() })
       if (!result.ok) {
         setErrors(result.errors)
         return
@@ -170,7 +198,7 @@ function BookForm({ session, modality, date, waitlist, onClose }: {
   return (
     <form onSubmit={(e) => void handleSubmit(e)} noValidate>
       {askIdentity ? (
-        <IdentityFields value={form} errors={errors} onChange={setForm} />
+        <IdentityFields value={form} errors={errors} onChange={setForm} askType={askType} />
       ) : (
         student && <IdentitySummary fullName={student.fullName} onEdit={() => startEditing(student)} />
       )}

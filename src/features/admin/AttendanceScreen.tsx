@@ -289,6 +289,8 @@ function PersonRow({ entry, present, now, onToggle, onRemove, onActions }: Perso
         <div className="adm-pname">
           {entry.fullName}
           {isWalkIn && <span className="adm-ptag">sem reserva</span>}
+          {/* Reserva de quem marcou "Aula experimental" no primeiro acesso. */}
+          {!isWalkIn && entry.walkInType === 'experimental' && <span className="adm-ptag">aula experimental</span>}
         </div>
         <div className="adm-pmeta">{meta}</div>
       </div>

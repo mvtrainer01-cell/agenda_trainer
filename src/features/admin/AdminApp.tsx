@@ -47,6 +47,8 @@ export default function AdminApp({ onExit }: { onExit: () => void }) {
 function AdminGate({ onExit }: { onExit: () => void }) {
   const me = useAdminMe()
 
+  // Já entrou: uma falha numa nova checagem (rede) não tira o admin do painel.
+  if (me.data) return <AdminPanel me={me.data} onExit={onExit} />
   if (me.isPending) {
     return (
       <div className="adm">
@@ -63,5 +65,5 @@ function AdminGate({ onExit }: { onExit: () => void }) {
       </div>
     )
   }
-  return me.data ? <AdminPanel me={me.data} onExit={onExit} /> : <AdminLogin onExit={onExit} />
+  return <AdminLogin onExit={onExit} />
 }

@@ -5,4 +5,5 @@ export const queryKeys = {
   classes: ['classes'] as const,
   myBookings: ['my-bookings'] as const,
   settings: ['settings'] as const,
+  phoneRegistered: (phone: string) => ['phone-registered', phone] as const,
 }

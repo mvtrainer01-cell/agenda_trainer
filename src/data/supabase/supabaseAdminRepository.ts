@@ -47,7 +47,12 @@ export function createSupabaseAdminRepository(client: SupabaseClient): AdminRepo
 
   return {
     async getCurrentAdmin() {
-      const { data } = await client.auth.getSession()
+      // Sessão vencida + renovação falhou por rede (aba em segundo plano, celular
+      // bloqueado, recarga no meio da renovação): o Supabase devolve `session: null`
+      // COM erro, mas a sessão continua salva. Lançar erro (e não devolver `null`)
+      // evita mandar o admin para o login; a próxima tentativa recupera a sessão.
+      const { data, error } = await client.auth.getSession()
+      if (error) throw new BookingError('UNKNOWN', error.message)
       const user = data.session?.user
       if (!user || user.is_anonymous) return null
       return staffProfile()

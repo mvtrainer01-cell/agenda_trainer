@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acessos dos alunos · MV Agenda</title>
+<!--
+  Dashboard local de acessos dos alunos. Abra este arquivo no navegador (duplo clique).
+  Entra com o e-mail e a senha de um ADMIN do painel e lê a função
+  public.admin_access_report (migração 20261215000002_admin_access_report.sql).
+  Só usa a chave PÚBLICA do Supabase (a mesma que está no site); quem libera os
+  dados é o login de admin.
+-->
+<style>
+  :root {
+    --bg: #f4f4f5; --card: #fff; --ink: #0a0a0a; --ink-2: #52525b; --ink-3: #a1a1aa;
+    --line: #e4e4e7; --grid: #f0f0f2; --brand: #15803d; --brand-soft: #dcfce7; --danger: #b91c1c;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 Inter, "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--ink-2); font-size: 13px; margin-top: 2px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, select, input { font: inherit; }
+  .btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 8px 14px; cursor: pointer; font-weight: 600; }
+  .btn:hover { border-color: var(--ink-3); }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn[disabled] { opacity: .6; cursor: progress; }
+  .seg { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; cursor: pointer; color: var(--ink-2); font-weight: 600; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  label.check { display: inline-flex; gap: 6px; align-items: center; color: var(--ink-2); font-size: 13px; cursor: pointer; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi .label { color: var(--ink-2); font-size: 13px; font-weight: 600; }
+  .kpi .value { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi .note { color: var(--ink-3); font-size: 12px; margin-top: 2px; }
+  h2 { font-size: 16px; margin: 0; }
+  .caption { color: var(--ink-2); font-size: 12.5px; margin: 4px 0 12px; }
+  .chart-card { margin-bottom: 16px; position: relative; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .axis text { fill: var(--ink-3); font-size: 11px; }
+  .bar { fill: var(--brand); }
+  .hit { fill: transparent; cursor: default; outline: none; }
+  .hit:hover + .bar, .hit:focus + .bar, .bar.active { fill: #166534; }
+  .vlabel { fill: var(--ink-2); font-size: 11px; font-weight: 600; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: #fff; border-radius: 10px; padding: 8px 10px; font-size: 12px; line-height: 1.5; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); opacity: 0; transition: opacity .08s; z-index: 5; }
+  .tip b { font-size: 13px; }
+  .tip.show { opacity: 1; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: var(--ink-2); font-size: 13px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--ink-2); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; position: sticky; top: 0; background: var(--card); }
+  td.num, th.num { text-align: right; }
+  tr:last-child td { border-bottom: 0; }
+  .muted { color: var(--ink-3); }
+  .small { font-size: 12px; color: var(--ink-2); }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--grid); color: var(--ink-2); }
+  .pill.today { background: var(--brand-soft); color: #14532d; }
+  .table-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .search { border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; min-width: 220px; }
+  .scroll { overflow-x: auto; }
+  .login { max-width: 380px; margin: 10vh auto 0; }
+  .login h1 { margin-bottom: 4px; }
+  .login form { display: grid; gap: 10px; margin-top: 18px; }
+  .login input { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
+  .pass { position: relative; }
+  .pass input { padding-right: 46px; }
+  .eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border: 0; background: transparent; color: var(--ink-2); border-radius: 8px; cursor: pointer; display: grid; place-items: center; }
+  .eye:hover { color: var(--ink); background: var(--grid); }
+  .eye .slash { display: none; }
+  .eye[aria-pressed="true"] .slash { display: inline; }
+  .error { background: #fef2f2; border: 1px solid #fecaca; color: var(--danger); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
+  .hidden { display: none !important; }
+  @media (max-width: 640px) { .kpi .value { font-size: 26px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Login -->
+  <section id="login" class="card login hidden">
+    <h1>Acessos dos alunos</h1>
+    <div class="sub">Entre com o e-mail e a senha de um admin do painel.</div>
+    <form id="login-form">
+      <input id="email" type="email" placeholder="E-mail" autocomplete="username" required>
+      <div class="pass">
+        <input id="password" type="password" placeholder="Senha" autocomplete="current-password" required>
+        <button type="button" id="toggle-pass" class="eye" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>
+            <line class="slash" x1="3" y1="3" x2="21" y2="21"/>
+          </svg>
+        </button>
+      </div>
+      <div id="login-error" class="error hidden"></div>
+      <button class="btn primary" type="submit" id="login-btn">Entrar</button>
+    </form>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="dash" class="hidden">
+    <header>
+      <div>
+        <h1>Acessos dos alunos · MV Trainer</h1>
+        <div class="sub" id="updated">Carregando…</div>
+      </div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Período">
+          <button type="button" data-days="7" aria-pressed="false">7 dias</button>
+          <button type="button" data-days="30" aria-pressed="true">30 dias</button>
+          <button type="button" data-days="90" aria-pressed="false">90 dias</button>
+        </div>
+        <label class="check"><input type="checkbox" id="auto"> Atualizar a cada 1 min</label>
+        <button class="btn primary" type="button" id="refresh">Atualizar</button>
+        <button class="btn" type="button" id="logout">Sair</button>
+      </div>
+    </header>
+
+    <div id="dash-error" class="error hidden"></div>
+
+    <div class="kpis">
+      <div class="card kpi"><div class="label">Usaram hoje</div><div class="value" id="k-today">–</div><div class="note">alunos e aparelhos</div></div>
+      <div class="card kpi"><div class="label">Últimos 7 dias</div><div class="value" id="k-7d">–</div><div class="note">usaram ao menos 1 vez</div></div>
+      <div class="card kpi"><div class="label">Últimos 30 dias</div><div class="value" id="k-30d">–</div><div class="note">usaram ao menos 1 vez</div></div>
+      <div class="card kpi"><div class="label">Alunos cadastrados</div><div class="value" id="k-students">–</div><div class="note" id="k-students-note"></div></div>
+      <div class="card kpi"><div class="label">Reservas hoje</div><div class="value" id="k-bookings">–</div><div class="note" id="k-bookings-note"></div></div>
+    </div>
+
+    <div class="card chart-card">
+      <h2 id="chart-title">Alunos com atividade por dia</h2>
+      <div class="caption">Atividade = reservou, cancelou, se cadastrou ou abriu o app. A abertura do app só fica guardada no último dia de uso de cada aluno.</div>
+      <div id="chart"></div>
+      <div id="tip" class="tip" role="status"></div>
+      <details>
+        <summary>Ver em tabela</summary>
+        <div class="scroll"><table id="daily-table"></table></div>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="table-head">
+        <h2>Alunos · último uso</h2>
+        <div class="controls">
+          <label class="check"><input type="checkbox" id="show-devices"> Mostrar aparelhos sem cadastro</label>
+          <input id="search" class="search" type="search" placeholder="Buscar nome ou celular">
+        </div>
+      </div>
+      <div class="scroll"><table id="students"></table></div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Configuração: valores PÚBLICOS (os mesmos do site). Não coloque a chave secret aqui.
+// ---------------------------------------------------------------------------
+const SUPABASE_URL = 'https://ivtvkjencpxdavyugrtu.supabase.co'
+const SUPABASE_KEY = 'sb_publishable_jW-6lWIFMsKlYxhMe6AX3w_-gAxX1AU'
+const STORE = 'mv-acessos-session'
+const TZ = 'America/Sao_Paulo'
+
+const $ = (id) => document.getElementById(id)
+const state = { days: 30, data: null, timer: null }
+
+// --- Login (Supabase Auth, sem biblioteca) ---------------------------------
+function saveSession(s) {
+  localStorage.setItem(STORE, JSON.stringify({ access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at }))
+}
+function loadSession() {
+  try { return JSON.parse(localStorage.getItem(STORE)) } catch { return null }
+}
+async function authRequest(grant, body) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${grant}`, {
+    method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  })
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(json.error_description || json.msg || json.message || 'Não foi possível entrar.')
+  saveSession(json)
+  return json
+}
+async function validToken() {
+  const s = loadSession()
+  if (!s) return null
+  if (s.expires_at && s.expires_at - 60 > Date.now() / 1000) return s.access_token
+  try { return (await authRequest('refresh_token', { refresh_token: s.refresh_token })).access_token }
+  catch { localStorage.removeItem(STORE); return null }
+}
+
+// --- Dados -----------------------------------------------------------------
+async function fetchReport() {
+  const token = await validToken()
+  if (!token) { showLogin(); return }
+  const btn = $('refresh')
+  btn.disabled = true; btn.textContent = 'Atualizando…'
+  hideError()
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_access_report`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_days: state.days }),
+    })
+    const json = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(explain(json))
+    state.data = json
+    render()
+  } catch (err) {
+    showError(err.message || 'Falha ao buscar os dados.')
+  } finally {
+    btn.disabled = false; btn.textContent = 'Atualizar'
+  }
+}
+function explain(json) {
+  const msg = json.message || ''
+  if (msg.includes('NOT_ADMIN')) return 'Esse usuário não é admin do painel. Entre com uma conta de admin.'
+  if (json.code === 'PGRST202' || msg.includes('admin_access_report')) {
+    return 'A função do relatório ainda não existe no banco. Rode a migração 20261215000002_admin_access_report.sql no SQL Editor do Supabase.'
+  }
+  if (json.code === 'PGRST301' || msg.toLowerCase().includes('jwt')) { localStorage.removeItem(STORE); return 'Sessão expirada. Entre de novo.' }
+  return msg || 'Falha ao buscar os dados.'
+}
+
+// --- Formatação ------------------------------------------------------------
+const fmtTime = new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' })
+const fmtDate = new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit', year: '2-digit' })
+const fmtDayKey = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' })
+const fmtWeekday = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', weekday: 'short', day: '2-digit', month: '2-digit' })
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
+
+function phone(p) {
+  if (!p) return ''
+  const d = String(p).replace(/\D/g, '')
+  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
+  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`
+  return p
+}
+function dayDiff(iso, today) {
+  const a = new Date(fmtDayKey.format(new Date(iso)) + 'T00:00:00Z')
+  const b = new Date(today + 'T00:00:00Z')
+  return Math.round((b - a) / 86400000)
+}
+function lastSeen(iso, today) {
+  if (!iso) return '<span class="muted">—</span>'
+  const diff = dayDiff(iso, today)
+  const t = fmtTime.format(new Date(iso))
+  if (diff <= 0) return `<span class="pill today">hoje ${t}</span>`
+  if (diff === 1) return `<span class="pill">ontem ${t}</span>`
+  return `<span class="pill">há ${diff} dias</span> <span class="small">${fmtDate.format(new Date(iso))}</span>`
+}
+function device(ua) {
+  if (!ua) return '<span class="muted">—</span>'
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android'
+    : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Outro'
+  const app = /Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV/.test(ua) ? 'Facebook' : /SamsungBrowser/.test(ua) ? 'Samsung Internet'
+    : /EdgA?\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : ''
+  return `${esc(os)}${app ? ` <span class="small">· ${esc(app)}</span>` : ''}`
+}
+
+// --- Telas -----------------------------------------------------------------
+function render() {
+  const d = state.data
+  const t = d.totals
+  $('updated').textContent = `Atualizado às ${fmtTime.format(new Date(d.generated_at))} · últimos ${d.days} dias`
+  $('k-today').textContent = t.active_today
+  $('k-7d').textContent = t.active_7d
+  $('k-30d').textContent = t.active_30d
+  $('k-students').textContent = t.students
+  $('k-students-note').textContent = `+${t.new_students} no período · ${plural(t.devices_no_profile, 'aparelho', 'aparelhos')} sem cadastro`
+  $('k-bookings').textContent = t.bookings_today
+  $('k-bookings-note').textContent = `${t.bookings_period} no período`
+  $('chart-title').textContent = `Alunos com atividade por dia · últimos ${d.days} dias`
+  renderChart(d.daily)
+  renderDailyTable(d.daily)
+  renderStudents()
+}
+
+function renderChart(daily) {
+  const W = 1000, H = 240, padL = 34, padR = 8, padT = 22, padB = 26
+  const innerW = W - padL - padR, innerH = H - padT - padB
+  const max = Math.max(1, ...daily.map((x) => x.active))
+  const step = max <= 4 ? 1 : Math.ceil(max / 4)
+  const top = Math.ceil(max / step) * step
+  const y = (v) => padT + innerH - (v / top) * innerH
+  const slot = innerW / daily.length
+  const gap = Math.min(6, Math.max(2, slot * 0.25))
+  const bw = Math.max(2, slot - gap)
+  const every = daily.length <= 10 ? 1 : daily.length <= 31 ? 5 : 15
+  const maxIdx = daily.findIndex((x) => x.active === max)
+
+  let grid = '', bars = '', xl = ''
+  for (let v = 0; v <= top; v += step) {
+    grid += `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/>`
+    grid += `<text x="${padL - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`
+  }
+  daily.forEach((day, i) => {
+    const x = padL + i * slot + gap / 2
+    const h = Math.max(0, y(0) - y(day.active))
+    const r = Math.min(4, bw / 2, h)
+    const by = y(day.active)
+    // Topo arredondado (4px), base reta na linha do zero.
+    const path = h > 0
+      ? `M${x},${y(0)} V${by + r} Q${x},${by} ${x + r},${by} H${x + bw - r} Q${x + bw},${by} ${x + bw},${by + r} V${y(0)} Z`
+      : ''
+    bars += `<rect class="hit" data-i="${i}" tabindex="0" x="${padL + i * slot}" y="${padT}" width="${slot}" height="${innerH}" aria-label="${esc(tipText(day))}"/>`
+    bars += `<path class="bar" data-bar="${i}" d="${path}"/>`
+    if (i === maxIdx && day.active > 0) bars += `<text class="vlabel" x="${x + bw / 2}" y="${by - 6}" text-anchor="middle">${day.active}</text>`
+    if (i % every === 0 || i === daily.length - 1) {
+      xl += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${day.day.slice(8, 10)}/${day.day.slice(5, 7)}</text>`
+    }
+  })
+  $('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Alunos com atividade por dia">
+    <g class="axis">${grid}</g>
+    <line x1="${padL}" x2="${W - padR}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-width="1"/>
+    <g>${bars}</g><g class="axis">${xl}</g></svg>`
+
+  const tip = $('tip'), box = $('chart')
+  const show = (el) => {
+    const i = Number(el.dataset.i), day = daily[i]
+    document.querySelectorAll('.bar.active').forEach((b) => b.classList.remove('active'))
+    box.querySelector(`[data-bar="${i}"]`)?.classList.add('active')
+    tip.innerHTML = `<b>${esc(weekday(day.day))}</b><br>${plural(day.active, 'aluno com atividade', 'alunos com atividade')}<br>` +
+      `${plural(day.bookings, 'reserva', 'reservas')} · ${plural(day.cancels, 'cancelamento', 'cancelamentos')}<br>${plural(day.signups, 'cadastro novo', 'cadastros novos')}`
+    const svg = box.querySelector('svg').getBoundingClientRect(), card = box.parentElement.getBoundingClientRect()
+    const scale = svg.width / W
+    const barTop = y(day.active) * scale
+    tip.style.left = `${svg.left - card.left + (padL + (i + 0.5) * slot) * scale}px`
+    tip.style.top = `${svg.top - card.top + Math.min(barTop, (padT + innerH * 0.4) * scale)}px`
+    tip.classList.add('show')
+  }
+  const hide = () => { tip.classList.remove('show'); document.querySelectorAll('.bar.active').forEach((b) => b.classList.remove('active')) }
+  box.querySelectorAll('.hit').forEach((el) => {
+    el.addEventListener('mouseenter', () => show(el)); el.addEventListener('focus', () => show(el))
+    el.addEventListener('mouseleave', hide); el.addEventListener('blur', hide)
+  })
+}
+const weekday = (iso) => fmtWeekday.format(new Date(iso + 'T12:00:00Z'))
+const tipText = (day) => `${weekday(day.day)}: ${day.active} com atividade, ${day.bookings} reservas, ${day.cancels} cancelamentos, ${day.signups} cadastros`
+
+function renderDailyTable(daily) {
+  const rows = [...daily].reverse().map((d) =>
+    `<tr><td>${esc(weekday(d.day))}</td><td class="num">${d.active}</td><td class="num">${d.bookings}</td><td class="num">${d.cancels}</td><td class="num">${d.signups}</td></tr>`).join('')
+  $('daily-table').innerHTML = `<thead><tr><th>Dia</th><th class="num">Com atividade</th><th class="num">Reservas</th><th class="num">Cancelamentos</th><th class="num">Cadastros</th></tr></thead><tbody>${rows}</tbody>`
+}
+
+function renderStudents() {
+  const d = state.data
+  if (!d) return
+  const q = $('search').value.trim().toLowerCase()
+  const qDigits = q.replace(/\D/g, '')
+  const showDevices = $('show-devices').checked
+  const list = d.students.filter((s) => {
+    if (!s.name && !showDevices) return false
+    if (!q) return true
+    return (s.name || '').toLowerCase().includes(q) || (qDigits && (s.phone || '').includes(qDigits))
+  })
+  const rows = list.map((s) => `<tr>
+      <td>${s.name ? `<b>${esc(s.name)}</b>` : '<span class="muted">Aparelho sem cadastro</span>'}</td>
+      <td>${esc(phone(s.phone))}</td>
+      <td>${lastSeen(s.last_seen, d.today)}</td>
+      <td>${s.registered_at ? fmtDate.format(new Date(s.registered_at)) : `<span class="small">aberto em ${fmtDate.format(new Date(s.first_seen))}</span>`}</td>
+      <td class="num">${s.bookings_period} <span class="small">/ ${s.bookings}</span></td>
+      <td class="num">${s.attended}</td>
+      <td>${device(s.user_agent)}</td>
+    </tr>`).join('')
+  $('students').innerHTML = `<thead><tr><th>Aluno</th><th>Celular</th><th>Último uso</th><th>Cadastro</th>
+      <th class="num" title="no período / total">Reservas</th><th class="num">Presenças</th><th>Aparelho</th></tr></thead>
+    <tbody>${rows || `<tr><td colspan="7" class="muted">Nenhum aluno encontrado.</td></tr>`}</tbody>`
+}
+
+// --- Estado da tela --------------------------------------------------------
+function showLogin() { $('dash').classList.add('hidden'); $('login').classList.remove('hidden'); $('email').focus() }
+function showDash() { $('login').classList.add('hidden'); $('dash').classList.remove('hidden') }
+function showError(m) { const e = $('dash-error'); e.textContent = m; e.classList.remove('hidden') }
+function hideError() { $('dash-error').classList.add('hidden') }
+
+$('login-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault()
+  const err = $('login-error'), btn = $('login-btn')
+  err.classList.add('hidden'); btn.disabled = true; btn.textContent = 'Entrando…'
+  try {
+    await authRequest('password', { email: $('email').value.trim(), password: $('password').value })
+    $('password').value = ''
+    if ($('password').type === 'text') $('toggle-pass').click() // volta a esconder
+    showDash(); fetchReport()
+  } catch (e) {
+    err.textContent = /invalid/i.test(e.message) ? 'E-mail ou senha incorretos.' : e.message
+    err.classList.remove('hidden')
+  } finally { btn.disabled = false; btn.textContent = 'Entrar' }
+})
+$('toggle-pass').addEventListener('click', () => {
+  const input = $('password'), btn = $('toggle-pass')
+  const show = input.type === 'password'
+  input.type = show ? 'text' : 'password'
+  btn.setAttribute('aria-pressed', String(show))
+  btn.setAttribute('aria-label', show ? 'Esconder senha' : 'Mostrar senha')
+  btn.title = show ? 'Esconder senha' : 'Mostrar senha'
+  input.focus()
+})
+$('refresh').addEventListener('click', fetchReport)
+$('logout').addEventListener('click', () => { localStorage.removeItem(STORE); state.data = null; showLogin() })
+$('search').addEventListener('input', renderStudents)
+$('show-devices').addEventListener('change', renderStudents)
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+  state.days = Number(b.dataset.days)
+  fetchReport()
+}))
+$('auto').addEventListener('change', (ev) => {
+  clearInterval(state.timer)
+  if (ev.target.checked) state.timer = setInterval(fetchReport, 60_000)
+})
+
+if (loadSession()) { showDash(); fetchReport() } else { showLogin() }
+</script>
+</body>
+</html>

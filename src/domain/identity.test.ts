@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatPhone, isSameIdentity, normalizeName, normalizePhone, validateIdentity } from './identity'
+import { formatPhone, isSameIdentity, maskPhone, normalizeName, normalizePhone, validateIdentity } from './identity'
 
 describe('identificação do aluno (sem login)', () => {
   it('normaliza nome e celular', () => {
@@ -17,8 +17,21 @@ describe('identificação do aluno (sem login)', () => {
   it('aceita nome e celular válidos e devolve normalizados', () => {
     expect(validateIdentity({ fullName: ' Matheus Leander ', phone: '(11) 98765-4321' })).toEqual({
       ok: true,
-      value: { fullName: 'Matheus Leander', phone: '11987654321' },
+      value: { fullName: 'Matheus Leander', phone: '11987654321', studentType: null },
     })
+  })
+
+  it('primeiro acesso com celular novo: exige "Aula experimental" ou "Já sou aluno"', () => {
+    const base = { fullName: 'Ana Lima', phone: '11987654321' }
+    const missing = validateIdentity(base, { requireType: true })
+    expect(missing.ok).toBe(false)
+    if (!missing.ok) expect(missing.errors.studentType).toBe('Marque uma opção.')
+    expect(validateIdentity({ ...base, studentType: 'experimental' }, { requireType: true })).toEqual({
+      ok: true,
+      value: { ...base, studentType: 'experimental' },
+    })
+    // Sem as opções na tela, o valor é ignorado.
+    expect(validateIdentity({ ...base, studentType: 'aluno' })).toMatchObject({ ok: true, value: { studentType: null } })
   })
 
   it('recusa nome curto e celular sem DDD', () => {
@@ -34,6 +47,22 @@ describe('identificação do aluno (sem login)', () => {
     const empty = validateIdentity({ fullName: '', phone: '' })
     expect(empty.ok).toBe(false)
     expect(validateIdentity({ fullName: 'Ana Lima', phone: '01987654321' }).ok).toBe(false)
+  })
+
+  it('máscara do celular: formata enquanto digita e para em 11 números', () => {
+    expect(maskPhone('')).toBe('')
+    expect(maskPhone('1')).toBe('(1')
+    expect(maskPhone('11')).toBe('(11')
+    expect(maskPhone('119')).toBe('(11) 9')
+    expect(maskPhone('119876')).toBe('(11) 9876')
+    expect(maskPhone('1198765')).toBe('(11) 9876-5')
+    expect(maskPhone('1134567890')).toBe('(11) 3456-7890')
+    expect(maskPhone('11987654321')).toBe('(11) 98765-4321')
+    expect(maskPhone('119876543210000')).toBe('(11) 98765-4321')
+    expect(maskPhone('abc(11) 98765-4321xyz')).toBe('(11) 98765-4321')
+    expect(maskPhone('+55 11 98765-4321')).toBe('(11) 98765-4321')
+    // Apagar o último número não deixa traço sobrando.
+    expect(maskPhone('(11) 9876-')).toBe('(11) 9876')
   })
 
   it('compara identidades', () => {

@@ -68,8 +68,13 @@ export function createMockAgendaRepository({ storage, now = () => new Date() }: 
     async saveIdentity(identity) {
       const result = validateIdentity(identity)
       if (!result.ok) throw new BookingError(result.errors.fullName ? 'INVALID_NAME' : 'INVALID_PHONE')
-      writeJson(storage, MOCK_KEYS.identity, result.value)
+      writeJson(storage, MOCK_KEYS.identity, { ...result.value, studentType: identity.studentType ?? null })
       notifyAll()
+    },
+
+    async isPhoneRegistered(phone) {
+      // No mock só existe o aluno deste navegador.
+      return readIdentity()?.phone === phone
     },
 
     async forgetIdentity() {

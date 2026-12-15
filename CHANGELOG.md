@@ -2,6 +2,23 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.7.0] - 2026-12-15
+
+### Adicionado
+- **Primeiro acesso: "Aula experimental" ou "Já sou aluno".** Na primeira reserva, abaixo do celular, a pessoa marca uma das duas (obrigatório). Se o celular já é cadastrado (outro aparelho ou cadastro do admin), as opções não aparecem. Na chamada do admin, a primeira reserva de quem marcou "Aula experimental" aparece com a etiqueta **aula experimental**. Migração `20261215000003_student_first_access.sql`:
+  - `profiles.student_type` (`experimental` | `aluno`);
+  - `is_phone_registered(celular)`: só verdadeiro/falso, liberada para visitante;
+  - `save_student_identity(nome, celular, tipo)` passa a ser a função usada pelo app. `save_my_identity` continua (versões antigas do app) e só repassa para a nova;
+  - `normalize_phone`: regra única do celular, interna (fora da API).
+- **Máscara no celular**: só números, no máximo 11, formatando enquanto digita (`(11) 98765-4321`).
+- **Relatório de acessos dos alunos** (`tools/acessos-alunos.html`, fora do app): login de admin, atividade por dia e lista de alunos com último uso. Migração `20261215000002_admin_access_report.sql` (`admin_access_report`, só admin).
+
+### Alterado
+- **Salvar regras** fica sempre liberado; sem mudanças, avisa "As regras já estão salvas".
+
+### Corrigido
+- **Admin saía da conta sozinho.** Quando a renovação da sessão falhava por rede (celular voltando do bloqueio, aba parada, recarga no meio da renovação), o app entendia "ninguém logado" e mostrava o login, embora a sessão continuasse salva. Agora isso vira "tente de novo" e o painel aberto não é fechado. A mesma falha podia fazer o aluno parecer não identificado e criar outra sessão, separando-o das reservas: corrigido também.
+
 ## [0.6.4] - 2026-12-15
 
 ### Alterado

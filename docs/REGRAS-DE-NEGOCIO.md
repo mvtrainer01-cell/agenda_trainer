@@ -31,7 +31,7 @@ Rastreabilidade entre o documento **Regras de Negócio – Agenda de Aulas (App 
 | RN-21 | Admin pode passar da capacidade, com aviso | aviso em "Adicionar pessoa" e "N acima da capacidade" | `admin_add_walk_in` sem checagem de vagas | ambos |
 | Acesso do admin (decisão do produto) | Único login do sistema (e-mail e senha) | botão "Admin" → `/admin` | tabela `staff`, `is_admin()`, `assert_admin()` em todas as funções `admin_*` | `agenda.db.test.mjs` |
 | RN-22 | Sincronia de vagas | `useRealtimeAgendaSync` | Realtime em `class_sessions` | — |
-| Identificação (decisão do produto) | Sem login: nome e celular na primeira reserva, lembrados no aparelho | `domain/identity.ts`, `features/booking/IdentityFields.tsx` | `save_my_identity`; `book_class` → `IDENTITY_REQUIRED` | `identity.test.ts`, `mockAgendaRepository.test.ts`, `agenda.db.test.mjs` |
+| Identificação (decisão do produto) | Sem login: nome e celular na primeira reserva, lembrados no aparelho | `domain/identity.ts`, `features/booking/IdentityFields.tsx` | `save_student_identity`; `book_class` → `IDENTITY_REQUIRED` | `identity.test.ts`, `mockAgendaRepository.test.ts`, `agenda.db.test.mjs` |
 
 ## Regras configuráveis pelo admin (v0.6.0)
 

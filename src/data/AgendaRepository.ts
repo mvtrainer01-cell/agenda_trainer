@@ -22,6 +22,12 @@ export interface AgendaRepository {
   saveIdentity(identity: StudentIdentity): Promise<void>
 
   /**
+   * O celular já é conhecido (outro aparelho ou cadastro do admin)? Decide se o
+   * primeiro acesso mostra "Aula experimental" / "Já sou aluno".
+   */
+  isPhoneRegistered(phone: string): Promise<boolean>
+
+  /**
    * "Não sou eu": desliga o aparelho do aluno atual. As reservas dele
    * continuam valendo (o admin vê), mas deixam de aparecer aqui.
    */

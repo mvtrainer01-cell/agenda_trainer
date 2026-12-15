@@ -51,7 +51,7 @@ Rode o `seed.sql` pelo SQL Editor ou com `psql`.
 O aluno **não faz login**. Como funciona:
 
 1. A agenda abre direto, lida com a chave pública (papel `anon`).
-2. Na primeira reserva, o aluno informa **nome e celular**. O app cria uma **sessão anônima** do Supabase Auth, que fica salva no aparelho, e grava os dados com `save_my_identity`.
+2. Na primeira reserva, o aluno informa **nome e celular**. O app cria uma **sessão anônima** do Supabase Auth, que fica salva no aparelho, e grava os dados com `save_student_identity`. Se o celular ainda não é cadastrado (`is_phone_registered`), a pessoa marca **Aula experimental** ou **Já sou aluno** (`profiles.student_type`).
 3. Daí em diante o aparelho já é reconhecido (`auth.uid()`), e o aluno só toca em "Reservar" e "Confirmar".
 
 Para isso funcionar:
@@ -134,7 +134,9 @@ Depois, use `createClient<Database>(...)` em `client.ts` e troque os tipos de `r
 | Função | Quem chama | O que faz |
 | --- | --- | --- |
 | `list_classes()` | app (também sem sessão) | Gera (se faltar) e lista as aulas da janela, com `booked_count` e `my_booking_id` |
-| `save_my_identity(p_full_name, p_phone)` | app | Grava ou corrige nome e celular do aparelho. Valida e normaliza |
+| `save_student_identity(p_full_name, p_phone, p_student_type)` | app | Grava ou corrige nome e celular do aparelho; no primeiro acesso, `experimental` ou `aluno`. Valida e normaliza |
+| `is_phone_registered(p_phone)` | app (visitante) | Primeiro acesso: o celular já é cadastrado? Só verdadeiro/falso |
+| `save_my_identity(p_full_name, p_phone)` | versões antigas do app | Obsoleta: repassa para `save_student_identity` |
 | `list_my_bookings()` | app | Reservas ativas do aluno deste aparelho |
 | `book_class(p_session_id)` | app | Reserva com todas as validações e trava a aula. Exige nome e celular |
 | `cancel_booking(p_booking_id)` | app | Cancela respeitando o prazo de 2h |

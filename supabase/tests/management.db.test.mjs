@@ -218,11 +218,42 @@ export async function runManagementTests({ db, check, as, expectError, adminSess
   const rows = await val(`select public.admin_export_bookings(current_date - 30, current_date + 14)`)
   check('planilha de reservas', rows.length > 0 && 'student' in rows[0])
   const audit = await val('select public.admin_list_audit(500)')
+  const access = await val('select public.admin_access_report(30)')
+  check('acessos dos alunos', access.totals.students >= 2 && access.totals.active_today >= 1 && access.daily.length === 30
+    && access.students.some((s) => s.user_agent === 'Teste iPhone') && !access.students.some((s) => s.name === 'Admin Teste'))
+  await expectError('acessos: período inválido', 'select public.admin_access_report(0)', 'OUT_OF_WINDOW')
   check('histórico registra as ações', audit.some((a) => a.action === 'day.close' && a.actor_name === 'Admin Teste'))
+
+  // --- Primeiro acesso: "Aula experimental" / "Já sou aluno" ---------------------------
+  const NEW = '00000000-0000-0000-0000-0000000000e1'
+  await db.exec(`insert into auth.users (id, is_anonymous) values ('${NEW}', true)`)
+  await db.exec(`select set_config('request.jwt.claim.sub', '', false)`)
+  await db.exec('set role anon')
+  check('visitante: celular cadastrado é reconhecido', (await val(`select public.is_phone_registered('+55 (11) 98765-4321')`)) === true)
+  check('visitante: celular novo não é reconhecido', (await val(`select public.is_phone_registered('(41) 98888-7777')`)) === false)
+  check('visitante: celular inválido → falso', (await val(`select public.is_phone_registered('abc')`)) === false)
+  await expectError('visitante não grava identificação', `select public.save_student_identity('Fulano', '41988887777', 'aluno')`, 'permission denied for function save_student_identity')
+  await expectError('normalize_phone é interna', `select public.normalize_phone('11987654321')`, 'permission denied for function normalize_phone')
+  await db.exec('reset role')
+  await as(NEW)
+  await expectError('tipo do primeiro acesso inválido', `select public.save_student_identity('Nova Pessoa', '41988887777', 'outro')`, 'INVALID_VALUE')
+  await db.query(`select public.save_student_identity('Nova Pessoa', '+55 (41) 98888-7777', 'experimental')`)
+  check('primeiro acesso grava "experimental" e normaliza o celular', (await one(`select student_type, phone from public.profiles where id = '${NEW}'`))?.phone === '41988887777'
+    && (await val(`select student_type from public.profiles where id = '${NEW}'`)) === 'experimental')
+  await db.query(`select public.save_my_identity('Nova Pessoa Silva', '41988887777')`)
+  check('save_my_identity (app antigo) continua funcionando e mantém o tipo', (await val(`select student_type from public.profiles where id = '${NEW}'`)) === 'experimental')
+  const [trial1, trial2] = await freeSessions()
+  await db.query(`select public.book_class('${trial1.id}')`)
+  await db.query(`select public.book_class('${trial2.id}')`)
+  await as(ADMIN)
+  const trialRow = async (id) => (await db.query(`select * from public.admin_get_roster('${id}')`)).rows.find((r) => r.full_name === 'Nova Pessoa Silva')
+  check('chamada: 1ª reserva marcada como experimental', (await trialRow(trial1.id))?.walk_in_type === 'experimental')
+  check('chamada: reservas seguintes sem a marca', (await trialRow(trial2.id))?.walk_in_type === null)
 
   // --- Segurança ----------------------------------------------------------------------
   await as(A)
   await expectError('aluno não lê a equipe', 'select public.admin_list_staff()', 'NOT_ADMIN')
+  await expectError('aluno não vê acessos', 'select public.admin_access_report(30)', 'NOT_ADMIN')
   await expectError('aluno não muda regras', `select public.admin_update_settings('{}')`, 'NOT_ADMIN')
   await db.exec('set role authenticated')
   check('RLS: aluno não lê convites', (await db.query('select * from public.staff_invites')).rows.length === 0)

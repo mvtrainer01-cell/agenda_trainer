@@ -7,7 +7,7 @@
  *
  * Identificação sem login: a agenda é lida com a chave pública (papel `anon`).
  * Na primeira reserva o app cria uma SESSÃO ANÔNIMA do Supabase Auth, salva no
- * aparelho, e grava nome e celular em `profiles` (`save_my_identity`). O aluno
+ * aparelho, e grava nome e celular em `profiles` (`save_student_identity`). O aluno
  * não vê login nem senha; o banco passa a saber quem é por `auth.uid()`.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -29,9 +29,15 @@ import {
 import { toBookingError, unwrap } from './supabaseErrors'
 
 export function createSupabaseAgendaRepository(client: SupabaseClient): AgendaRepository {
-  /** Id da sessão anônima deste aparelho, ou `null` se o aluno ainda não se identificou. */
+  /**
+   * Id da sessão anônima deste aparelho, ou `null` se o aluno ainda não se identificou.
+   * Se a renovação da sessão falhou por rede (ex.: celular voltando do bloqueio),
+   * LANÇA erro em vez de devolver `null`: senão o app acharia que o aluno não se
+   * identificou e poderia criar outra sessão anônima, separando-o das reservas.
+   */
   async function currentUserId(): Promise<string | null> {
-    const { data } = await client.auth.getSession()
+    const { data, error } = await client.auth.getSession()
+    if (error) throw new BookingError('UNKNOWN', error.message)
     return data.session?.user.id ?? null
   }
 
@@ -59,11 +65,19 @@ export function createSupabaseAgendaRepository(client: SupabaseClient): AgendaRe
       const result = validateIdentity(identity) // mesma regra do banco; evita ida à toa
       if (!result.ok) throw new BookingError(result.errors.fullName ? 'INVALID_NAME' : 'INVALID_PHONE')
       await ensureSession()
-      const { error } = await client.rpc('save_my_identity', {
+      const { error } = await client.rpc('save_student_identity', {
         p_full_name: result.value.fullName,
         p_phone: result.value.phone,
+        // Só no primeiro acesso com celular novo; null mantém o que já havia.
+        p_student_type: identity.studentType ?? null,
       })
       if (error) throw toBookingError(error)
+    },
+
+    async isPhoneRegistered(phone) {
+      const { data, error } = await client.rpc('is_phone_registered', { p_phone: phone })
+      if (error) throw toBookingError(error)
+      return data === true
     },
 
     async forgetIdentity() {

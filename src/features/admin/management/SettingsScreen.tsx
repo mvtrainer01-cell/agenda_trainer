@@ -49,6 +49,11 @@ function SettingsForm({ saved }: { saved: AppSettings }) {
   const changed = RULE_KEYS.filter((k) => draft[k] !== saved[k])
 
   function save() {
+    // Botão sempre liberado: sem mudança, só confirma que está tudo salvo.
+    if (changed.length === 0) {
+      toast('As regras já estão salvas')
+      return
+    }
     const changes: Partial<AppSettings> = {}
     for (const key of changed) Object.assign(changes, { [key]: draft[key] })
     update.mutate(changes, { onSuccess: () => toast('Regras salvas') })
@@ -122,8 +127,8 @@ function SettingsForm({ saved }: { saved: AppSettings }) {
       <div className="mg-list">
         <FormError error={update.error} />
         <SheetActions>
-          <button type="button" className="adm-btn primary block" onClick={save} disabled={update.isPending || changed.length === 0} aria-busy={update.isPending}>
-            {update.isPending ? 'Salvando…' : changed.length ? 'Salvar regras' : 'Nada alterado'}
+          <button type="button" className="adm-btn primary block" onClick={save} disabled={update.isPending} aria-busy={update.isPending}>
+            {update.isPending ? 'Salvando…' : 'Salvar regras'}
           </button>
           {changed.length > 0 && (
             <button type="button" className="adm-btn ghost block" onClick={() => setDraft(saved)} disabled={update.isPending}>

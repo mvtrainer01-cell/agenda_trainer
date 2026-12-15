@@ -56,6 +56,7 @@ export interface RosterEntry {
   planName: string | null
   /** Momento da reserva (RN-18) ou da inclusão pelo admin. */
   createdAt: Date
+  /** Avulsos: tipo escolhido pelo admin. Reservas: `experimental` na 1ª reserva de quem marcou "Aula experimental". */
   walkInType: WalkInType | null
   /** Presença já salva no servidor. */
   present: boolean

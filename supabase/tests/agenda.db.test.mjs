@@ -15,7 +15,13 @@ await db.exec(`
   create schema auth;
   create table auth.users (
     id uuid primary key, email text, raw_user_meta_data jsonb default '{}',
-    encrypted_password text, updated_at timestamptz
+    encrypted_password text, updated_at timestamptz,
+    is_anonymous boolean not null default false, created_at timestamptz not null default now()
+  );
+  -- Sessões de login (o app renova enquanto está aberto): usadas no relatório de acessos.
+  create table auth.sessions (
+    id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users (id) on delete cascade,
+    created_at timestamptz default now(), updated_at timestamptz default now(), refreshed_at timestamp, user_agent text
   );
   -- pgcrypto do Supabase (schema extensions), simulado.
   create schema extensions;
@@ -38,7 +44,8 @@ await db.exec(readFileSync(seedPath, 'utf8')) // idempotente
 const A = '00000000-0000-0000-0000-00000000000a'
 const B = '00000000-0000-0000-0000-00000000000b'
 const C = '00000000-0000-0000-0000-00000000000c'
-await db.exec(`insert into auth.users (id) values ('${A}'), ('${B}'), ('${C}')`)
+await db.exec(`insert into auth.users (id, is_anonymous) values ('${A}', true), ('${B}', true), ('${C}', true);
+  insert into auth.sessions (user_id, user_agent, refreshed_at) values ('${A}', 'Teste iPhone', now() at time zone 'UTC')`)
 
 let failures = 0
 const check = (name, ok, extra = '') => { console.log(`${ok ? 'OK  ' : 'FAIL'} ${name} ${extra}`); if (!ok) failures++ }

@@ -100,6 +100,25 @@ export function useSaveIdentity() {
   })
 }
 
+/**
+ * Primeiro acesso: o celular digitado já é cadastrado? (`null` = ainda não
+ * dá para saber: celular incompleto). Também devolve `check`, que confere na
+ * hora de confirmar sem esperar a tela.
+ */
+export function usePhoneRegistered(phone: string | null) {
+  const { repository } = useServices()
+  const queryClient = useQueryClient()
+  const options = (digits: string) => ({
+    queryKey: queryKeys.phoneRegistered(digits),
+    queryFn: () => repository.isPhoneRegistered(digits),
+    staleTime: 5 * 60_000,
+    retry: false,
+  })
+  const query = useQuery({ ...options(phone ?? ''), enabled: phone !== null })
+  const check = (digits: string) => queryClient.fetchQuery(options(digits))
+  return { registered: phone === null ? null : (query.data ?? null), check }
+}
+
 /** "Não sou eu": desliga o aluno deste aparelho e recarrega as telas. */
 export function useForgetIdentity() {
   const { repository } = useServices()

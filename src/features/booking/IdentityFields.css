@@ -42,3 +42,46 @@
   cursor: pointer;
   flex-shrink: 0;
 }
+
+/* Primeiro acesso: "Aula experimental" ou "Já sou aluno" (uma das duas). */
+.identity-type { display: flex; flex-direction: column; gap: 4px; }
+.identity-type-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.identity-type-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 12px;
+  background: #f4f6f4;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  line-height: 1.2;
+}
+.identity-type-option input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.identity-type-box {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #a3aaa3;
+  border-radius: 6px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+}
+.identity-type-option.on { background: #fff; border-color: var(--brand); }
+.identity-type-option.on .identity-type-box { background: var(--brand); border-color: var(--brand); }
+.identity-type-option.on .identity-type-box::after {
+  content: '';
+  width: 5px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.identity-type-option:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+.identity-type-options.has-error .identity-type-option:not(.on) { border-color: #fca5a5; background: #fff; }
