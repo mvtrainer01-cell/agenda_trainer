@@ -27,6 +27,7 @@ const ERROR_MESSAGES: Record<BookingErrorCode, string> = {
   OUT_OF_WINDOW: 'Só é possível reservar aulas desta semana e da próxima.',
   CLASS_STARTED: 'Esta aula já começou e não aceita novas reservas.',
   ALREADY_BOOKED: 'Você já reservou esta aula.',
+  PHONE_ALREADY_BOOKED: 'Este celular já tem reserva nesta aula. Não é preciso reservar de novo.',
   CLASS_FULL: 'Aula lotada. Não há mais vagas.',
   BOOKING_NOT_FOUND: 'Reserva não encontrada.',
   CANCEL_DEADLINE_PASSED: MESSAGES.cancelDeadlinePassed,

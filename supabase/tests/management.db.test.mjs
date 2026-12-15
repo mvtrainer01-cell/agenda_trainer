@@ -245,6 +245,16 @@ export async function runManagementTests({ db, check, as, expectError, adminSess
   const [trial1, trial2] = await freeSessions()
   await db.query(`select public.book_class('${trial1.id}')`)
   await db.query(`select public.book_class('${trial2.id}')`)
+  // Mesmo celular em outro aparelho não reserva de novo a mesma aula.
+  const OTHER = '00000000-0000-0000-0000-0000000000e2'
+  await db.exec(`insert into auth.users (id, is_anonymous) values ('${OTHER}', true)`)
+  await as(OTHER)
+  await db.query(`select public.save_student_identity('Nova Pessoa (outro aparelho)', '(41) 98888-7777')`)
+  await expectError('mesmo celular, outro aparelho, mesma aula', `select public.book_class('${trial1.id}')`, 'PHONE_ALREADY_BOOKED')
+  check('reserva repetida não ocupa vaga', (await sessionRow(trial1.id)).booked_count === 1)
+  await db.exec('set role authenticated')
+  await expectError('phone_has_booking é interna', `select public.phone_has_booking('${trial1.id}', '41988887777')`, 'permission denied for function phone_has_booking')
+  await db.exec('reset role')
   await as(ADMIN)
   const trialRow = async (id) => (await db.query(`select * from public.admin_get_roster('${id}')`)).rows.find((r) => r.full_name === 'Nova Pessoa Silva')
   check('chamada: 1ª reserva marcada como experimental', (await trialRow(trial1.id))?.walk_in_type === 'experimental')

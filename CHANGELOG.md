@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.7.1] - 2026-12-15
+
+### Corrigido
+- **Mesmo celular reservava duas vezes a mesma aula** (outro aparelho ou depois de "Não sou eu"). A regra RN-07 agora confere pelo celular: `book_class` e `join_waitlist` devolvem `PHONE_ALREADY_BOOKED` ("Este celular já tem reserva nesta aula") e `promote_waitlist` pula quem já está reservado com o mesmo celular. Migração `20261215000004_one_booking_per_phone.sql` (sem comandos destrutivos; reservas repetidas que já existem não são mexidas).
+
 ## [0.7.0] - 2026-12-15
 
 ### Adicionado
